@@ -1,5 +1,8 @@
 -- Tables the payment handlers in backend/pay.mjs read and write.
-CREATE TABLE IF NOT EXISTS billing_customers (
+-- 0001 created legacy versions of these with a different shape; the payment
+-- handlers were never live against it (no data), so rebuild to this shape.
+DROP TABLE IF EXISTS billing_customers;
+CREATE TABLE billing_customers (
   id TEXT PRIMARY KEY,
   user_sub TEXT,
   user_email TEXT,
@@ -8,7 +11,8 @@ CREATE TABLE IF NOT EXISTS billing_customers (
   created_at TEXT NOT NULL,
   UNIQUE(provider, provider_customer_id)
 );
-CREATE TABLE IF NOT EXISTS billing_orders (
+DROP TABLE IF EXISTS billing_orders;
+CREATE TABLE billing_orders (
   id TEXT PRIMARY KEY,
   user_sub TEXT,
   tier_id TEXT NOT NULL,
@@ -22,7 +26,8 @@ CREATE TABLE IF NOT EXISTS billing_orders (
   updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_billing_orders_session ON billing_orders(checkout_session_id);
-CREATE TABLE IF NOT EXISTS subscriptions (
+DROP TABLE IF EXISTS subscriptions;
+CREATE TABLE subscriptions (
   id TEXT PRIMARY KEY,
   user_sub TEXT,
   provider TEXT NOT NULL,
@@ -40,7 +45,8 @@ CREATE TABLE IF NOT EXISTS subscriptions (
   UNIQUE(provider, provider_subscription_id)
 );
 CREATE INDEX IF NOT EXISTS idx_subscriptions_user ON subscriptions(user_sub);
-CREATE TABLE IF NOT EXISTS stripe_webhook_events (
+DROP TABLE IF EXISTS stripe_webhook_events;
+CREATE TABLE stripe_webhook_events (
   id TEXT PRIMARY KEY,
   provider_event_id TEXT NOT NULL UNIQUE,
   type TEXT,
