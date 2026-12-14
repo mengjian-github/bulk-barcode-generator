@@ -253,7 +253,7 @@ export function BulkBarcodeTool({ language = "en" }: { language?: string; string
         </div>
         {presetStatus ? <p className="field-hint" role="status">{presetStatus}</p> : null}
       </details>
-      <button className="generate-button" type="button" aria-disabled={!sourceCount || phase === "working"} aria-busy={phase === "working"} disabled={phase === "working"} onClick={() => void generate()}>{primaryLabel}</button>
+      <button className="generate-button" type="button" aria-disabled={!sourceCount || phase === "working"} aria-busy={phase === "working"} disabled={phase === "working"} onClick={() => void generate()} data-jtbd-action="barcode.generate">{primaryLabel}</button>
       {phase === "working" ? <div className="working-state"><p>{strings.working}</p><div className="progress-track" role="progressbar" aria-label={strings.progressLabel} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><span style={{ width: `${progress}%` }} /></div></div> : null}
       {error && !(result.length && error === strings.noFiles) ? <p className="tool-error" role="alert">{error}</p> : null}
       {result.length ? <div ref={resultRef} className="batch-result" data-state={validRows.length ? "success" : "error"} data-tool-output={summary} data-error-report={JSON.stringify(invalidRows.map((row) => ({ row: row.originalRow, value: row.value, reason: row.errors.join(" ") }))) } role="region" aria-label={strings.previewTitle} aria-live="polite">

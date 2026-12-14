@@ -193,7 +193,7 @@
     },
     {
       "question": "How do I cancel a subscription?",
-      "answer": "Cancel anytime through self-service billing management. Paid features remain available until the end of the current paid period. The [terms of service](/terms/) explain subscription changes and account responsibilities."
+      "answer": "Cancel anytime in the billing portal — use the “Manage subscription” control on the pricing page, which opens the portal at /api/pay/portal. Paid features remain available until the end of the current paid period. The [terms of service](/terms/) explain subscription changes and account responsibilities."
     },
     {
       "question": "Can Team downgrade to Pro?",

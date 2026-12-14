@@ -54,6 +54,6 @@ export function PricingPage({ content, config, route }: NativePageProps) {
       </div></section>
       <section id={comparison.id} className="page-section comparison-section"><div className="site-container"><h2>{comparison.title}</h2><RichText text={comparison.body} /><PageTable section={comparison} /></div></section>
       <section id={faq.id} className="page-section"><div className="site-container faq-layout"><div><h2>{faq.title}</h2><RichText text={faq.body} /></div><div className="faq-list">{content.faq?.map((item) => <details key={item.question}><summary>{item.question}</summary><RichText text={item.answer} /></details>)}</div></div></section>
-      <section id={trust.id} className="checkout-trust"><div className="site-container"><h2>{trust.title}</h2><RichText text={trust.body} /><a className="text-link" href="/refund/">Read the refund policy</a></div></section>
+      <section id={trust.id} className="checkout-trust"><div className="site-container"><h2>{trust.title}</h2><RichText text={trust.body} /><a className="text-link" href="/refund/">Read the refund policy</a><p className="billing-manage"><a className="button button-secondary" href="/api/pay/portal" data-shipsite-billing-portal data-shipsite-cta data-shipsite-moment="page">Manage subscription</a><span> · cancel or change your plan any time from the billing portal.</span></p></div></section>
     </main><SiteFooter config={config} route={route.path} /></>;
 }
