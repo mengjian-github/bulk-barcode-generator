@@ -1,0 +1,211 @@
+{
+  "title": "Bulk Barcode Generator – Free Excel, CSV & PDF Tool",
+  "description": "Free bulk barcode generator for Excel data and CSV import. Fix invalid rows, preview labels, and download ordered PNG, SVG, ZIP or print-ready PDF files in your browser.",
+  "h1": "Bulk Barcode Generator",
+  "heroText": "Turn a spreadsheet into a batch of barcodes you can check, export and print. Start free with no account: the bulk barcode generator reads your list in your browser, keeps the raw spreadsheet on your device, and lets valid rows continue even when other rows need attention.",
+  "ctas": [
+    {
+      "label": "Generate barcodes",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Compare plans",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "how-it-works",
+      "title": "How it works",
+      "body": "Bring the list you already maintain. Each stage keeps the connection between a source row, its validation result and its finished barcode visible.",
+      "steps": [
+        {
+          "title": "Add the list",
+          "body": "Paste Excel data or use CSV import with one barcode value per row. Add a second column when a product name or other display text should appear beside the bars."
+        },
+        {
+          "title": "Check every row",
+          "body": "Row validation identifies the original line number, the failed rule and what can still proceed. Correct invalid rows without losing the valid work around them."
+        },
+        {
+          "title": "Review the batch",
+          "body": "Compare each barcode, its display text and its original row number with the spreadsheet. This makes omissions, unintended duplicates and sequence changes visible before export."
+        },
+        {
+          "title": "Generate the results",
+          "body": "Generate creates a result for every valid input while retaining the source sequence. Confirm the valid-row count and order before choosing the files you need."
+        }
+      ]
+    },
+    {
+      "id": "formats-and-limits",
+      "title": "Formats and limits",
+      "body": "Choose the identifier rules your workflow already uses. The free allowance covers complete batches, including checking and export, rather than a demonstration result.",
+      "items": [
+        {
+          "title": "Code 128 for internal identifiers",
+          "body": "Use Code 128 for internal SKUs, serial numbers and logistics identifiers. The tool checks the supplied characters before drawing the bars; it does not convert an internal identifier into a registered retail number."
+        },
+        {
+          "title": "EAN-13 and UPC-A for retail numbers",
+          "body": "EAN-13 contains 12 data digits and one check digit. [GS1 India’s guide](https://www.gs1india.org/blog/ean-13-the-barcode-number) explains company prefixes and GS1 registration; this tool validates the number you supply but does not allocate or register it."
+        },
+        {
+          "title": "CSV structure that survives import",
+          "body": "CSV import follows common conventions: one record per line, consistent fields, and double quotes around values containing commas or line breaks. See [RFC 4180](https://www.rfc-editor.org/rfc/rfc4180), the common CSV format reference."
+        },
+        {
+          "title": "Free batch allowance",
+          "body": "Free includes 100 rows per batch, 20 batches per month and 3 presets stored on this device. For larger recurring batches or shared settings, [compare workspace plans](/pricing/)."
+        }
+      ]
+    },
+    {
+      "id": "printing-and-export",
+      "title": "Printing and export",
+      "body": "Choose images for handoff or a PDF for label sheets, then verify a physical sample before the full run. A finished file is not proof that every printer or reading device will produce the same result.",
+      "steps": [
+        {
+          "title": "Choose the output",
+          "body": "Download PNG for individual raster images, SVG images for scalable artwork, or a ZIP download for the whole image set. The print-ready PDF places labels in the same file order as the valid input."
+        },
+        {
+          "title": "Check the print preview",
+          "body": "Use print preview to compare page count, label positions and captions with your source list. Check the first and last original row numbers before committing a stack of label sheets."
+        },
+        {
+          "title": "Print at actual size",
+          "body": "Print a small sample at 100% scale on the intended paper. Keep the quiet zone, the clear space around the bars, intact; cropping, stretching or fit-to-page scaling can change the printed result."
+        },
+        {
+          "title": "Scan before scaling up",
+          "body": "Run a scan test on first, middle and last labels with the reading device used in your workflow. Record paper, printer, scale and device conditions using the [print and scan testing method](/methodology/)."
+        }
+      ]
+    },
+    {
+      "id": "back-to-tool",
+      "title": "Generate your batch",
+      "body": "[Generate my barcodes](/) from the list you have ready."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Why did my product code lose its leading zeros?",
+      "answer": "Spreadsheet software can treat a product code as a number and remove leading zeros. Format that source column as text before copying or exporting it, then compare the imported value with the original cell."
+    },
+    {
+      "question": "Can two rows contain the same barcode value?",
+      "answer": "Yes. Repeated values remain separate records so an intentional second label does not disappear. Review the source list and original row numbers when the repetition was accidental."
+    },
+    {
+      "question": "What happens if I close the tab?",
+      "answer": "Download your results before closing an unsaved batch. The browser tool is not a cloud backup for work you have not saved; the [privacy policy](/privacy/) explains local processing and the separate account data used by paid workspaces."
+    },
+    {
+      "question": "May I use the downloaded labels commercially?",
+      "answer": "Yes, for lawful product, stock and logistics work where you are entitled to use the underlying identifiers. You remain responsible for the codes and captions you supply; the [terms of service](/terms/) set out acceptable use."
+    },
+    {
+      "question": "How do I report a wrong barcode?",
+      "answer": "Use the [contact form](/contact/) with the barcode format, browser, original row number, the result you expected and what you received. Include a small reproducible example and remove sensitive business information."
+    },
+    {
+      "question": "Who maintains this tool?",
+      "answer": "Bulk Barcode Generator is an independent site run by its owner. The [about page](/about/) explains the owner’s maintenance role, the product boundaries and how correction reports are handled."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://site.example/#organization",
+        "name": "Bulk Barcode Generator",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://site.example/#website",
+        "url": "https://site.example/",
+        "name": "Bulk Barcode Generator",
+        "publisher": {
+          "@id": "https://site.example/#organization"
+        }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://site.example/#software",
+        "name": "Bulk Barcode Generator",
+        "url": "https://site.example/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Any modern web browser",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "publisher": {
+          "@id": "https://site.example/#organization"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://site.example/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why did my product code lose its leading zeros?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Spreadsheet software can treat a product code as a number and remove leading zeros. Format that source column as text before copying or exporting it, then compare the imported value with the original cell."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can two rows contain the same barcode value?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Repeated values remain separate records so an intentional second label does not disappear. Review the source list and original row numbers when the repetition was accidental."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens if I close the tab?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Download your results before closing an unsaved batch. The browser tool is not a cloud backup for work you have not saved; the privacy policy explains local processing and the separate account data used by paid workspaces."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "May I use the downloaded labels commercially?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, for lawful product, stock and logistics work where you are entitled to use the underlying identifiers. You remain responsible for the codes and captions you supply; the terms of service set out acceptable use."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I report a wrong barcode?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use the contact form with the barcode format, browser, original row number, the result you expected and what you received. Include a small reproducible example and remove sensitive business information."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Who maintains this tool?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Bulk Barcode Generator is an independent site run by its owner. The about page explains the owner’s maintenance role, the product boundaries and how correction reports are handled."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

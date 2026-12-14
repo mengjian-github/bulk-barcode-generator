@@ -1,0 +1,114 @@
+{
+  "title": "Privacy Policy | Bulk Barcode Generator",
+  "description": "Read how Bulk Barcode Generator handles barcode values, account details, billing records, support messages, retention, service providers and privacy requests.",
+  "h1": "Privacy Policy",
+  "heroText": "This policy explains what personal information Bulk Barcode Generator handles and the choices available to you. Effective 14 December 2026.",
+  "ctas": [
+    {
+      "label": "Make a privacy request",
+      "href": "/contact/#message-form",
+      "primary": true
+    },
+    {
+      "label": "Read the cookie policy",
+      "href": "/cookies/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "information-handled",
+      "title": "Information the site handles",
+      "body": "The information involved depends on whether you generate files, hold an account, buy a plan or contact the owner.",
+      "items": [
+        {
+          "title": "Generation information",
+          "body": "Barcode values, imported spreadsheet content, layout choices and export settings are handled to provide the requested generation and download. Do not submit information you are not entitled to process."
+        },
+        {
+          "title": "Account and saved work",
+          "body": "Sign-in identifiers, authentication records, saved presets and custom templates can be associated with your account so the service can provide those features."
+        },
+        {
+          "title": "Billing and support",
+          "body": "Purchase records, receipt references, plan status and messages are used for checkout, support, fraud prevention, accounting and enforcing the [terms of service](/terms/)."
+        },
+        {
+          "title": "Technical records",
+          "body": "Servers and security providers may process network addresses, device or browser details, timestamps and diagnostic events to deliver and protect the site."
+        }
+      ]
+    },
+    {
+      "id": "your-files",
+      "title": "Your Files",
+      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (success, row count, byte size, duration and theme) so the owner can keep it working; no barcode value, cell content or visitor account identifier goes into that summary. Presets you save in the browser stay in that browser until you delete them or clear site storage. Cloud workspaces and saved work apply only after you create a workspace while signed in: imported cells, presets and custom templates are stored with that workspace until you delete the item or the workspace, and are visible to its members. Uploaded source files are not retained after a batch finishes; job receipts (row count, size, duration, plan) are kept for up to 90 days. Provider-side files are deleted on schedule, at most 24 hours after upload. Contact messages are retained for up to 24 months. These limits are stated in plain language in the cookie and refund policies too; where a legal duty requires longer retention, that duty is stated at collection."
+    },
+    {
+      "id": "use-sharing-retention",
+      "title": "Use, sharing and retention",
+      "body": "Information is used for the purposes described here or a compatible purpose explained at collection. Service providers that support hosting, authentication, checkout, security and message storage may handle it under their own obligations.",
+      "items": [
+        {
+          "title": "Retention",
+          "body": "Records are kept while needed for the requested service, business records, dispute handling and legal duties. Periods vary by record; deletion is not promised where a legal obligation requires preservation."
+        },
+        {
+          "title": "Other disclosures",
+          "body": "Information may also be disclosed when required by law, to protect visitors or the service, or during a genuine change in ownership, with appropriate safeguards."
+        },
+        {
+          "title": "Security",
+          "body": "Reasonable safeguards are used, but no internet service can promise absolute security. Keep your authentication credentials private and report suspected misuse without delay."
+        }
+      ]
+    },
+    {
+      "id": "your-choices",
+      "title": "Your privacy choices",
+      "body": "Depending on where you live, you may have rights to access, correct, delete, restrict or export personal information, or to object to certain processing.",
+      "items": [
+        {
+          "title": "Make a request",
+          "body": "Send one request through the [contact page](/contact/) with the account identifier, the right you want to exercise and enough detail to locate the record. Verification may be required."
+        },
+        {
+          "title": "Browser storage",
+          "body": "The [cookie policy](/cookies/) explains the storage this site uses and the controls available in your browser."
+        },
+        {
+          "title": "Policy changes",
+          "body": "The effective date changes when this policy is revised. Material changes will be presented on this page, subject to any notice applicable law requires."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://site.example/#organization",
+        "name": "Bulk Barcode Generator",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "Article",
+        "@id": "https://site.example/privacy/#article",
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://site.example/privacy/"
+        },
+        "headline": "Privacy Policy",
+        "author": {
+          "@id": "https://site.example/#organization"
+        },
+        "publisher": {
+          "@id": "https://site.example/#organization"
+        },
+        "datePublished": "2026-12-14",
+        "dateModified": "2026-12-14"
+      }
+    ]
+  }
+}

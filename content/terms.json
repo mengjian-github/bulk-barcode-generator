@@ -1,0 +1,120 @@
+{
+  "title": "Terms of Service | Bulk Barcode Generator",
+  "description": "Read the terms for accounts, paid plans, acceptable use, generated barcode files, print checks, cancellations, liability and independent status.",
+  "h1": "Terms of Service",
+  "heroText": "These terms govern your use of Bulk Barcode Generator and any paid plan. By using the service, you agree to them. Effective 14 December 2026.",
+  "ctas": [
+    {
+      "label": "Read the refund policy",
+      "href": "/refund/",
+      "primary": true
+    },
+    {
+      "label": "Ask a terms question",
+      "href": "/contact/#message-form",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "service-and-accounts",
+      "title": "Service and accounts",
+      "body": "The service converts supplied values into barcode files and related print layouts. You must provide accurate input, keep credentials confidential and be legally capable of accepting these terms.",
+      "items": [
+        {
+          "title": "Plans and renewal",
+          "body": "Free and paid capabilities are described on the [pricing page](/pricing/). Paid plans renew for the selected billing period until cancelled; the charge shown at checkout applies."
+        },
+        {
+          "title": "Plan boundaries",
+          "body": "Usage allowances, batch limits, saved presets and custom templates depend on the plan. Do not bypass access controls, automate abusive traffic or share an account to defeat those boundaries."
+        },
+        {
+          "title": "Acceptable input",
+          "body": "Only submit values and artwork you may lawfully use. Unlawful, deceptive, malicious or rights-infringing use is prohibited, including attempts to interfere with the service or other visitors."
+        }
+      ]
+    },
+    {
+      "id": "output-responsibility",
+      "title": "Your output responsibility",
+      "body": "You are responsible for checking generated output before relying on it. Bulk Barcode Generator does not assign retail identifiers or certify that a number is registered.",
+      "items": [
+        {
+          "title": "Print verification",
+          "body": "Check the encoded value, dimensions, contrast and quiet zone on the actual label sheets. Run a scan test with the intended reading equipment before a production run."
+        },
+        {
+          "title": "File use",
+          "body": "Subject to these terms and third-party rights, you may use the generated barcode files and SVG images for personal or business purposes. Your input remains yours."
+        },
+        {
+          "title": "Your own backup",
+          "body": "Keep original data and exported copies. A saved preset or template is not a substitute for your own records, and you should not rely on the site as the only copy."
+        }
+      ]
+    },
+    {
+      "id": "availability-liability",
+      "title": "Availability and liability",
+      "body": "The service may change, be interrupted or withdraw features, subject to paid commitments and applicable law. No uninterrupted availability or error-free output is guaranteed.",
+      "items": [
+        {
+          "title": "Cancellation and refunds",
+          "body": "Cancellation stops future renewal. Eligibility for money back is governed by the [refund policy](/refund/), the checkout terms and non-excludable consumer rights."
+        },
+        {
+          "title": "Warranty and liability",
+          "body": "To the extent law permits, the service is provided as available and the owner is not liable for indirect or consequential loss. Nothing excludes liability that cannot lawfully be excluded."
+        },
+        {
+          "title": "Changes to these terms",
+          "body": "Revised terms take effect when posted with a new effective date. If a change affects an active paid commitment, any mandatory consumer protection still applies."
+        }
+      ]
+    },
+    {
+      "id": "independence-contact",
+      "title": "Independence and contact",
+      "body": "Bulk Barcode Generator is an independent site run by its owner. It is not affiliated with, sponsored by or endorsed by GS1, spreadsheet vendors, hardware manufacturers or other brands mentioned for reference.",
+      "items": [
+        {
+          "title": "Trademarks",
+          "body": "Third-party names and marks belong to their respective owners and are used only to describe compatibility, formats or reference material."
+        },
+        {
+          "title": "Related policies",
+          "body": "Read the [privacy policy](/privacy/) for data handling or use the [contact page](/contact/) for a question about these terms."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://site.example/#organization",
+        "name": "Bulk Barcode Generator",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "Article",
+        "@id": "https://site.example/terms/#article",
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://site.example/terms/"
+        },
+        "headline": "Terms of Service",
+        "author": {
+          "@id": "https://site.example/#organization"
+        },
+        "publisher": {
+          "@id": "https://site.example/#organization"
+        },
+        "datePublished": "2026-12-14",
+        "dateModified": "2026-12-14"
+      }
+    ]
+  }
+}
