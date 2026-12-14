@@ -241,6 +241,8 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 
 /* Legal pages */
 .legal-hero { background: var(--teal-deep); color: white; }
+.legal-hero .button-secondary { border-color: white; color: white; }
+.legal-hero .button-secondary:hover { background: white; color: var(--teal-deep); }
 .legal-hero h1 { color: white; }
 .legal-hero .ss-lead { color: #d5e4df; }
 .legal-meta { margin: 0; color: var(--yellow); font-weight: 700; }
