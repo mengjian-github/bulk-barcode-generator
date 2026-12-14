@@ -19,7 +19,36 @@
 // and audio worklets). A missing manifest or an unmapped route fails open: no
 // script-src is sent for that response, with a console note so the gap is
 // observable.
+import { handleAuth } from "./backend/auth.mjs";
+import { handlePay } from "./backend/pay.mjs";
+import { handleWorkspaces, handleWorkspace, handleWorkspaceItem, handleWorkspaceBatches, handleWorkspaceMembers } from "./backend/workspace.mjs";
+import { handleContact } from "./backend/contact.mjs";
+import { handleEvents } from "./backend/events.mjs";
+
 const cspManifestCache = new WeakMap();
+
+// The site's own API. Each handler answers its own contract (backend-contract.md):
+// auth (Google sign-in), pay (Stripe checkout, webhook, plan, portal), the
+// workspaces API (presets, templates, batches, members) and the contact form.
+// The events endpoint records the page kit's funnel events; in aggregate mode
+// (no sid) it stores no identifier at all.
+async function api(request, env, url) {
+  const path = url.pathname;
+  if (path === "/api/_site/events") return handleEvents(request, env);
+  if (path.startsWith("/api/auth/")) return handleAuth(request, env, url);
+  if (path.startsWith("/api/pay/")) return handlePay(request, env, path, url);
+  if (path === "/api/_site/contact") return handleContact(request, env);
+  if (path === "/api/workspaces") return handleWorkspaces(request, env, url);
+  let match = path.match(/^\/api\/workspaces\/([^/]+)$/);
+  if (match) return handleWorkspace(request, env, match[1]);
+  match = path.match(/^\/api\/workspaces\/([^/]+)\/(presets|templates)\/([^/]+)$/);
+  if (match) return handleWorkspaceItem(request, env, match[1], match[3], match[2]);
+  match = path.match(/^\/api\/workspaces\/([^/]+)\/batches$/);
+  if (match) return handleWorkspaceBatches(request, env, match[1]);
+  match = path.match(/^\/api\/workspaces\/([^/]+)\/members(?:\/(accept))?$/);
+  if (match) return handleWorkspaceMembers(request, env, match[1], match[2] === "accept");
+  return Response.json({ error: { code: "not_found", message: "No such API route." } }, { status: 404, headers: { "cache-control": "no-store" } });
+}
 
 // The site's analytics report through its own Content-Security-Policy. A
 // feature that reaches another host (sign-in, payments, a model download)
@@ -160,6 +189,8 @@ export default {
   async fetch(request, env) {
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
+    const requestUrl = new URL(request.url);
+    if (requestUrl.pathname.startsWith("/api/")) return await api(request, env, requestUrl);
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);

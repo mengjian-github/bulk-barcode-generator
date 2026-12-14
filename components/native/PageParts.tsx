@@ -1,13 +1,5 @@
-import type { ContentBlock, CopyBlock, ContentValue, PageContent, PageProps, SiteConfig } from "@/lib/content";
 import Link from "next/link";
-
-export function textOf(value: ContentValue): string {
-  return typeof value === "string" ? value : "";
-}
-
-export function blockText(block: CopyBlock): string {
-  return block.body ?? block.text ?? block.quote ?? block.answer ?? block.summary ?? block.note ?? "";
-}
+import type { PageContent, PageProps, PageSection, SiteConfig, Route } from "@/lib/content";
 
 export function MarkdownText({ text, className = "" }: { text: string; className?: string }) {
   const parts = text.split(/(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|`[^`]+`)/g).filter(Boolean);
@@ -20,26 +12,35 @@ export function MarkdownText({ text, className = "" }: { text: string; className
   })}</p>;
 }
 
-export function CopyContent({ block }: { block: CopyBlock }) {
-  return <div className="copy-block">
-    {blockText(block).split(/\n\n+/).filter(Boolean).map((paragraph, index) => <MarkdownText key={index} text={paragraph} />)}
-    {block.bullets?.length ? <ul>{block.bullets.map((item) => <li key={item}>{item}</li>)}</ul> : null}
-    {block.list?.length ? <ul>{block.list.map((item) => <li key={item}>{item}</li>)}</ul> : null}
-    {block.items?.length ? <dl className="copy-definitions">{block.items.map((item) => <div key={`${item.label ?? item.term}-${item.value ?? item.definition}`}><dt>{item.label ?? item.term}</dt><dd>{item.value ?? item.definition}</dd></div>)}</dl> : null}
-  </div>;
+export function RichText({ text, className = "" }: { text: string; className?: string }) {
+  return <div className={`rich-text ${className}`}>{text.split(/\n\n+/).filter(Boolean).map((paragraph, index) => <MarkdownText key={index} text={paragraph} />)}</div>;
 }
 
-export function StandardSection({ section, children, className = "" }: { section: ContentBlock; children?: React.ReactNode; className?: string }) {
-  return <section id={section.id} className={`page-section ss-lines ${className}`}>
-    <div className="ss-container section-inner">
-      <div className="section-heading"><h2>{section.title}</h2></div>
-      {children ?? <div className="section-copy">{section.blocks?.map((block, index) => <CopyContent block={block} key={block.id ?? index} />)}</div>}
+export function PageTable({ section }: { section: PageSection }) {
+  if (!section.table) return null;
+  const table = section.table;
+  return <figure className="table-figure">
+    {table.caption ? <figcaption>{table.caption}</figcaption> : null}
+    <div className="ss-scroll" tabIndex={0}>
+      <table className="data-table"><thead><tr>{table.columns.map((column) => <th scope="col" key={column}>{column}</th>)}</tr></thead>
+        <tbody>{table.rows.map((row, index) => <tr key={index}>{row.cells.map((cell, cellIndex) => cellIndex === 0 ? <th scope="row" key={cellIndex}>{cell}</th> : <td key={cellIndex}>{cell}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+    {table.lastCheckedAt ? <p className="table-date">Checked <time dateTime={table.lastCheckedAt}>{table.lastCheckedAt}</time></p> : null}
+  </figure>;
+}
+
+export function StandardSection({ section, children, className = "" }: { section: PageSection; children?: React.ReactNode; className?: string }) {
+  return <section id={section.id} className={`page-section ${className}`}>
+    <div className="site-container section-inner">
+      <h2>{section.title}</h2>
+      {children ?? <RichText text={section.body} />}
     </div>
   </section>;
 }
 
-export function contentOf(content: PageContent): ContentBlock[] {
+export function contentOf(content: PageContent): PageSection[] {
   return content.sections ?? [];
 }
 
-export type NativePageProps = PageProps & { content: PageContent; config: SiteConfig };
+export type NativePageProps = PageProps & { content: PageContent; config: SiteConfig; route: Route };

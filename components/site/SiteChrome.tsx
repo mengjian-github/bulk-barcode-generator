@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import type { SiteConfig } from "@/lib/content";
-import AccountArea from "@/components/AccountArea";
+import { AccountArea } from "@/components/AccountArea";
 import { uiStringsFor } from "@/lib/ui-strings";
 
-type ChromeProps = { config: SiteConfig; route: string; language?: string; messages?: Record<string, unknown> };
+type ChromeProps = { config: SiteConfig; route: string; currentPath?: string; language?: string; messages?: Record<string, unknown> };
 
 export function BrandMark({ compact = false }: { compact?: boolean }) {
   return <span className={`brand-lockup ${compact ? "brand-lockup--compact" : ""}`}>
@@ -18,10 +19,12 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
   </span>;
 }
 
-export function SiteHeader({ config, route, language = "en" }: ChromeProps) {
+export function SiteHeader({ config, route, currentPath, language = "en" }: ChromeProps) {
   const strings = uiStringsFor(language);
+  const pathname = usePathname();
+  const activePath = currentPath ?? pathname ?? route;
   const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [route]);
+  useEffect(() => setOpen(false), [activePath]);
   useEffect(() => {
     if (!open) return;
     const close = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
@@ -30,19 +33,19 @@ export function SiteHeader({ config, route, language = "en" }: ChromeProps) {
   }, [open]);
   return <header className="site-header">
     <div className="header-inner">
-      <a className="brand-link" href="/" aria-label={config.name}><BrandMark /></a>
+      <a className="brand-link" href="/" aria-label={config.brandName}>{config.brandLogo ? <img className="brand-logo" src={config.brandLogo} alt="" /> : <BrandMark />}</a>
       <nav className="desktop-nav" aria-label="Primary navigation">
-        {config.nav.map((item) => <a key={item.href} href={item.href} aria-current={route === item.href ? "page" : undefined}>{item.label}</a>)}
+        {config.nav.map((item) => <a key={item.href} href={item.href} aria-current={activePath === item.href ? "page" : undefined}>{item.label}</a>)}
       </nav>
       <div className="header-actions">
         <AccountArea />
-        <button className="menu-toggle" type="button" aria-expanded={open} aria-controls="mobile-navigation" aria-label={open ? strings.closeMenu : strings.openMenu} onClick={() => setOpen((value) => !value)}>
+        <button className="menu-toggle" type="button" aria-expanded={open} aria-controls="mobile-navigation" aria-label={open ? strings.chrome.close : strings.chrome.menu} onClick={() => setOpen((value) => !value)}>
           <span aria-hidden="true">{open ? "×" : "☰"}</span>
         </button>
       </div>
     </div>
     <nav id="mobile-navigation" className={`mobile-nav ${open ? "is-open" : ""}`} aria-label="Mobile navigation" hidden={!open}>
-      {config.nav.map((item) => <a key={item.href} href={item.href} aria-current={route === item.href ? "page" : undefined}>{item.label}</a>)}
+      {config.nav.map((item) => <a key={item.href} href={item.href} aria-current={activePath === item.href ? "page" : undefined}>{item.label}</a>)}
       <AccountArea layout="list" />
     </nav>
   </header>;
@@ -52,11 +55,11 @@ export function SiteFooter({ config }: ChromeProps) {
   const strings = uiStringsFor("en");
   return <footer className="site-footer">
     <div className="footer-inner">
-      <div className="footer-brand"><a href="/" aria-label={config.name}><BrandMark /></a><p>{config.footerNote}</p></div>
+      <div className="footer-brand"><a href="/" aria-label={config.brandName}><BrandMark /></a><p>{config.footerNote}</p></div>
       <div className="footer-groups">
-        {config.footerGroups.map((group) => <nav key={group.title} aria-label={group.title}><h2>{group.title}</h2>{group.links.map((link) => <a key={link.href} href={link.href}>{link.label}</a>)}</nav>)}
+        {config.footerGroups?.map((group) => <nav key={group.title} aria-label={group.title}><h2>{group.title}</h2>{group.links.map((link) => <a key={link.href} href={link.href}>{link.label}</a>)}</nav>)}
       </div>
     </div>
-    <div className="footer-bottom"><span>© {new Date().getFullYear()} {config.name}</span><span className="footer-fineprint">{strings.localFiles}</span></div>
+    <div className="footer-bottom"><span>© {new Date().getFullYear()} {config.brandName}</span><span className="footer-fineprint">Files are processed on your device.</span></div>
   </footer>;
 }

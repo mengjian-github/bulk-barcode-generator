@@ -29,6 +29,8 @@ import entityMarks from "./entity-marks.json";
 // (2026-10-28), so the page's last attempt kept a plain <select>.
 export type { Route, SiteConfig };
 
+export type PageProps = { language?: string };
+
 export type PageCta = {
   label: string;
   href: string;
@@ -58,7 +60,7 @@ export type PageSection = {
   id: string;
   title: string;
   body: string;
-  items?: { title: string; body: string }[];
+  items?: { title: string; body: string; product?: string; ctaAction?: "open_generator" | "checkout"; cadence?: string }[];
   image?: PageImage;
   video?: PageVideo;
   table?: PageTable;

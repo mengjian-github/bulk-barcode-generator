@@ -1,122 +1,73 @@
 export type UiLanguage = "en";
 
-export type UiStrings = {
-  language: string;
-  home: {
-    sourceLabel: string;
-    sourceHint: string;
-    sourcePlaceholder: string;
-    chooseFile: string;
-    selectedFile: string;
-    loadSample: string;
-    formatLabel: string;
-    moreOptions: string;
-    lessOptions: string;
-    heightLabel: string;
-    moduleWidthLabel: string;
-    captionLabel: string;
-    showTextLabel: string;
-    productLabel: string;
-    priceLabel: string;
-    presetLabel: string;
-    savePreset: string;
-    savedPresets: string;
-    emptyAction: string;
-    generateAction: (count: number) => string;
-    working: string;
-    progressLabel: string;
-    idleMessage: string;
-    previewTitle: string;
-    validSummary: (valid: number, total: number) => string;
-    rejectedSummary: (count: number) => string;
-    invalidValue: string;
-    previewNote: (shown: number, total: number) => string;
-    originalRow: (row: number) => string;
-    exportPng: string;
-    exportSvg: string;
-    exportZip: string;
-    exportPdf: string;
-    exportWorking: string;
-    exportDone: (format: string) => string;
-    exportError: string;
-    clear: string;
-    clearError: string;
-    fileError: string;
-    rowLimit: string;
-    sourceRequired: string;
-    formats: Record<string, string>;
-  };
-  contact: {
-    name: string;
-    email: string;
-    message: string;
-    submit: string;
-    sending: string;
-    sent: string;
-    failed: string;
-  };
-  pricing: {
-    monthly: string;
-    yearly: string;
-    month: string;
-    billedYearly: (amount: string) => string;
-    save: string;
-    recommended: string;
-    perMonth: string;
-    noCharge: string;
-  };
-  chrome: {
-    menu: string;
-    close: string;
-    skip: string;
-  };
-};
-
-const en: UiStrings = {
+const en = {
   language: "en",
   home: {
     sourceLabel: "Spreadsheet values",
-    sourceHint: "Paste one barcode value per row, or choose a CSV or Excel file.",
-    sourcePlaceholder: "SKU-1001\nSKU-1002\nSKU-1003",
+    sourceHint: "One barcode value per row. Add a second column for display text, or choose a CSV or Excel file.",
+    sourcePlaceholder: "ABC-1001, Tea tin\nABC-1002, Coffee pouch\nABC-1003, Spice jar",
     chooseFile: "Choose file",
     selectedFile: "Loaded file",
     loadSample: "Try a sample",
+    sampleRows: "ABC-1001,Tea tin\nABC-1002,Coffee pouch\nABC-1003,Spice jar",
     formatLabel: "Barcode format",
+    exportLabel: "Export as",
     moreOptions: "More options",
     lessOptions: "Fewer options",
     heightLabel: "Bar height",
     moduleWidthLabel: "Module width",
-    captionLabel: "Custom caption",
+    captionLabel: "Fallback display text",
     showTextLabel: "Show value below bars",
-    productLabel: "Product name column",
-    priceLabel: "Price column",
     presetLabel: "Preset name",
+    presetPlaceholder: "Stock labels",
     savePreset: "Save preset on this device",
     savedPresets: "Local presets",
+    presetSaved: "Preset saved on this device.",
+    presetLimit: "This device keeps up to 3 presets. Remove one before saving another.",
+    applyPreset: "Apply",
+    removePreset: "Remove",
     emptyAction: "Add barcode values",
-    generateAction: (count) => `Generate ${count} barcode${count === 1 ? "" : "s"}`,
+    generateAction: "Generate {count} barcodes",
+    generateUnknown: "Generate barcodes",
     working: "Checking values and drawing barcodes…",
     progressLabel: "Batch progress",
-    idleMessage: "Your checked rows and barcode preview will appear here.",
     previewTitle: "Your barcode batch",
-    validSummary: (valid, total) => `${valid} of ${total} rows ready to export`,
-    rejectedSummary: (count) => `${count} invalid ${count === 1 ? "row" : "rows"}`,
+    validSummary: "{count} valid row",
+    validSummaryPlural: "{count} valid rows",
+    rejectedSummary: "{count} invalid row",
+    rejectedSummaryPlural: "{count} invalid rows",
+    noFiles: "No files generated",
     invalidValue: "Invalid for this format",
-    previewNote: (shown, total) => `Previewing ${shown} of ${total} accepted rows, in source order.`,
-    originalRow: (row) => `Original row ${row}`,
-    exportPng: "Download first PNG",
-    exportSvg: "Download first SVG",
-    exportZip: "Download all as ZIP",
-    exportPdf: "Download PDF labels",
+    previewNote: "Previewing {shown} of {total} accepted rows, in source order.",
+    originalRow: "Row {row}",
+    valueLabel: "Value",
+    statusLabel: "Status",
+    validStatus: "Ready",
+    invalidStatus: "Needs correction",
+    exportPng: "Download PNG",
+    exportSvg: "Download SVG",
+    exportZip: "Download ZIP",
+    exportPdf: "Download PDF",
     exportWorking: "Preparing download…",
-    exportDone: (format) => `${format.toUpperCase()} download is ready.`,
+    exportDone: "{format} download is ready.",
     exportError: "The export could not be prepared. Try a smaller batch or another format.",
+    errorReport: "Download error report",
     clear: "Clear batch",
-    clearError: "Dismiss",
     fileError: "That file could not be read. Choose a CSV, XLSX or XLS file, or paste rows instead.",
     rowLimit: "The free tool accepts up to 100 rows in one batch. Split the list and try again.",
+    monthLimit: "The free tool includes 20 batches each calendar month on this device. Your monthly allowance resets next month.",
     sourceRequired: "Add at least one barcode value first.",
-    formats: { code128: "Code 128", code39: "Code 39", ean13: "EAN-13", upc: "UPC-A", itf14: "ITF-14" },
+    scanTitle: "First-scan check",
+    scanHint: "After printing, scan the first, middle and last labels and record each check here.",
+    scanFirst: "Record first label scan",
+    scanMiddle: "Record middle label scan",
+    scanLast: "Record last label scan",
+    scanRecorded: "{label} recorded",
+    scanFirstShort: "First",
+    scanMiddleShort: "Middle",
+    scanLastShort: "Last",
+    formats: { code128: "Code 128", ean13: "EAN-13", upca: "UPC-A" },
+    exports: { zip: "ZIP of PNG images", svg: "SVG image", png: "PNG image", pdf: "Print-ready PDF" },
   },
   contact: {
     name: "Name",
@@ -131,17 +82,25 @@ const en: UiStrings = {
     monthly: "Monthly",
     yearly: "Yearly",
     month: "month",
-    billedYearly: (amount) => `Billed $${amount} yearly`,
+    billedYearly: "Billed ${amount} yearly",
     save: "Save 17% compared with monthly billing",
     recommended: "Recommended",
     perMonth: "/month",
     noCharge: "Free, no checkout",
+    billingPeriod: "Billing period",
+    freeTool: "Use the free tool",
+    billedMonthly: "Billed monthly",
+    refundLink: "Read the refund policy",
   },
-  chrome: { menu: "Open navigation", close: "Close navigation", skip: "Skip to main content" },
-};
+  chrome: { menu: "Open navigation", close: "Close navigation", skip: "Skip to main content", primaryNavigation: "Primary navigation", mobileNavigation: "Mobile navigation", privacyNote: "Files are processed on your device." },
+} as const;
+
+export type UiStrings = typeof en;
 
 export function uiStringsFor(_language: string = "en"): UiStrings {
   return en;
 }
 
-export default en;
+export function fill(template: string, values: Record<string, string | number>): string {
+  return Object.entries(values).reduce((text, [key, value]) => text.replaceAll(`{${key}}`, String(value)), template);
+}

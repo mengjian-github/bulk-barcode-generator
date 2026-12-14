@@ -2,7 +2,12 @@ name = "bulk-barcode-generator"
 main = "worker.mjs"
 compatibility_date = "2026-07-01"
 compatibility_flags = ["nodejs_compat"]
-workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bulk-barcode-generator-production"
+database_id = "92ff1dcf-4df6-4c0e-b2ee-0fb99df0ea4a"
+migrations_dir = "migrations"
 
 [assets]
 directory = "dist"
@@ -21,6 +26,8 @@ binding = "CF_VERSION_METADATA"
 [vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-c03c8ce1-1d1-bulk-barcode-ge.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+SHIPSITE_PROJECT_ID = "prj_c03c8ce1-1d1"
+PAYMENT_PROVIDER = "stripe"
 
 [env.preview]
 name = "bulk-barcode-generator-preview"
@@ -41,6 +48,13 @@ binding = "CF_VERSION_METADATA"
 [env.preview.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-c03c8ce1-1d1-bulk-barcode-ge.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
+SHIPSITE_PROJECT_ID = "prj_c03c8ce1-1d1"
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "bulk-barcode-generator-preview"
+database_id = "357a89ad-bac1-403c-9f79-afb0df535a40"
+migrations_dir = "migrations"
 
 [env.production]
 name = "bulk-barcode-generator"
@@ -61,3 +75,10 @@ binding = "CF_VERSION_METADATA"
 [env.production.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-c03c8ce1-1d1-bulk-barcode-ge.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+SHIPSITE_PROJECT_ID = "prj_c03c8ce1-1d1"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "bulk-barcode-generator-production"
+database_id = "92ff1dcf-4df6-4c0e-b2ee-0fb99df0ea4a"
+migrations_dir = "migrations"
