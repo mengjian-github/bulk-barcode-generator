@@ -28,6 +28,57 @@ import { handleEvents } from "./backend/events.mjs";
 
 const cspManifestCache = new WeakMap();
 
+// Public static pages served on the www twin of the production domain are
+// moved to the canonical host (SEO: one URL per page). Production GET/HEAD
+// page requests only, plain path forms (no assets, no API, no auth, no
+// payment or account route, no oauth/query tokens), and only when
+// NEXT_PUBLIC_SITE_URL is a clean https apex-like host. Every uncertain or
+// conflicting case returns null and the request is served as it arrived.
+export function publicHostRedirect(request, env) {
+  if (env.SHIPSITE_ENVIRONMENT !== "production" || !["GET", "HEAD"].includes(request.method)) return null;
+  const url = new URL(request.url);
+  let site;
+  try { site = new URL(env.NEXT_PUBLIC_SITE_URL); } catch { return null; }
+  if (site.protocol !== "https:" || site.port || site.pathname !== "/" || url.port || url.protocol !== "https:" ||
+      !site.hostname.includes(".") || /(?:^|\.)(?:workers\.dev|pages\.dev|localhost)$/.test(site.hostname)) return null;
+  const twin = site.hostname.startsWith("www.") ? site.hostname.slice(4) : "www." + site.hostname;
+  if (url.hostname !== twin || !/^\/(?:[a-z0-9-]+\/)*[a-z0-9-]*$|^\/(?:robots\.txt|sitemap\.xml)$/i.test(url.pathname) ||
+      /\/(?:api|auth|oauth|callback|login|logout|sign-?in|sign-?up|account|billing|checkout|pay|payment|webhook|admin)(?:\/|$)/i.test(url.pathname) ||
+      /(?:^|[?&])(?:code|token|state|session_id)=/i.test(url.search)) return null;
+  url.hostname = site.hostname;
+  return url.href;
+}
+
+// A hashed stylesheet that propagated away mid-deploy is served from the
+// edge cache instead of breaking the page's layout: production GET requests
+// for /_next/static/... or /__shipsite/static/... .css only. A 200 answer is
+// cached (waitUntil, so delivery never waits on it); a 404 for a path cached
+// under an earlier deploy is answered with that cached 200. Cache
+// availability never blocks asset delivery, and every other status, method,
+// query, or authenticated/ranged request passes through untouched.
+export async function retainedStyle(request, response, env, ctx) {
+  const url = new URL(request.url);
+  if (env.SHIPSITE_ENVIRONMENT !== "production" || request.method !== "GET" || url.search ||
+      request.headers.has("Authorization") || request.headers.has("Range") ||
+      !/^\/(?:_next\/static\/(?:chunks|css)|__shipsite\/static)\/(?:recipe\.)?[a-z0-9_-]{8,}\.css$/i.test(url.pathname)) return response;
+  try {
+    const cache = globalThis.caches?.default;
+    if (!cache) return response;
+    if (response.status === 404) {
+      const old = await cache.match(url.href);
+      if (old?.status === 200 && old.headers.get("X-Shipsite-Style") === "1" && /^text\/css\b/i.test(old.headers.get("Content-Type"))) return old;
+    }
+    if (ctx?.waitUntil && response.status === 200 && /^text\/css\b/i.test(response.headers.get("Content-Type")) &&
+        !response.headers.has("Set-Cookie") && !/private|no-store/i.test(response.headers.get("Cache-Control"))) {
+      const copy = new Response(response.clone().body, { headers: {
+        "Content-Type": "text/css; charset=utf-8", "Cache-Control": "public, max-age=2592000, immutable", "X-Shipsite-Style": "1",
+      } });
+      ctx.waitUntil(cache.put(url.href, copy).catch(() => {}));
+    }
+  } catch { /* Cache availability never blocks asset delivery. */ }
+  return response;
+}
+
 // The site's own API. Each handler answers its own contract (backend-contract.md):
 // auth (Google sign-in), pay (Stripe checkout, webhook, plan, portal), the
 // workspaces API (presets, templates, batches, members) and the contact form.
@@ -187,12 +238,32 @@ export function cacheControlFor(pathname, status) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const requestUrl = new URL(request.url);
     if (requestUrl.pathname.startsWith("/api/")) return await api(request, env, requestUrl);
-    const response = await env.ASSETS.fetch(request);
+    // Canonical-host redirect for static public pages only. Custom and API
+    // routes answered above; the helper itself refuses everything sensitive
+    // and every non-production environment, so the preview and dev Workers
+    // never redirect and checkout, sign-in and webhook paths are untouchable.
+    const canonicalUrl = publicHostRedirect(request, env);
+    if (canonicalUrl) {
+      return new Response(null, {
+        status: 301,
+        headers: {
+          Location: canonicalUrl,
+          "Cache-Control": "public, max-age=3600",
+          "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
+    }
+    let response = await env.ASSETS.fetch(request);
+    // Production-only cache of public hashed CSS, and its exact restore on a
+    // propagation 404. Awaited before the headers below are applied, so a
+    // restored copy still leaves with this worker's security headers.
+    response = await retainedStyle(request, response, env, ctx);
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);
     if (cacheControl) headers.set("Cache-Control", cacheControl);
