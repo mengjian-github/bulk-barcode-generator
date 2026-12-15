@@ -1340,6 +1340,10 @@
   "analyticsTags": {
     "ga4": "G-81RKJE413P",
     "clarity": "zsxz0i1pdv",
-    "gtm": "GTM-T4MJHJXR"
+    "gtm": "GTM-T4MJHJXR",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "bulk-barcode-generator.net"
+    }
   }
 }
