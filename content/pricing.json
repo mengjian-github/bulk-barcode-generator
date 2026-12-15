@@ -46,7 +46,7 @@
     {
       "id": "plans",
       "title": "Plans",
-      "body": "Monthly billing opens first. The yearly view shows the monthly equivalent, the full annual charge and the saving against twelve monthly payments.",
+      "body": "Monthly billing opens first. The yearly view shows the monthly equivalent, the full annual charge and the saving against twelve monthly payments — 17% on both paid plans.",
       "items": [
         {
           "title": "Free — for occasional batches",
@@ -58,7 +58,7 @@
         },
         {
           "title": "Pro",
-          "body": "$4.99/month, billed $59.90 yearly; save 17%. The same Pro workspace for a recurring solo workflow."
+          "body": "$4.99/month, billed $59.90 yearly. The same Pro workspace for a recurring solo workflow."
         },
         {
           "title": "Team — for shared label work",
@@ -66,7 +66,7 @@
         },
         {
           "title": "Team",
-          "body": "$8.33/month, billed $99.90 yearly; save 17%. The same Team workspace for an ongoing shared workflow."
+          "body": "$8.33/month, billed $99.90 yearly. The same Team workspace for an ongoing shared workflow."
         }
       ]
     },

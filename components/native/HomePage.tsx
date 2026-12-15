@@ -30,6 +30,7 @@ export function HomePage({ route, content, config, language = "en" }: NativePage
       </section>
       {contentOf(content).map((section) => <HomeSection section={section} key={section.id} />)}
       {content.faq?.length ? <section className="page-section faq-section" id="questions"><div className="site-container section-inner"><h2>Bulk barcode questions</h2><div className="faq-list">{content.faq.map((item) => <details key={item.question}><summary>{item.question}</summary><MarkdownText text={item.answer} /></details>)}</div></div></section> : null}
+      <section id="closing-cta" className="page-section page-closing"><div className="site-container section-inner"><h2>Ready to label your batch?</h2><p>The tool is at the top of this page; everything above explains what it checks and how it exports.</p><a className="button button-primary" href="#tool">Add barcode values</a></div></section>
     </main>
     <SiteFooter config={config} route={route.path} language={language} />
   </div>;
