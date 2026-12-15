@@ -249,7 +249,7 @@ export function BulkBarcodeTool({ language = "en" }: { language?: string; string
       <div className="tool-input-grid">
         <div className="source-field">
           <label htmlFor="source-rows">{strings.sourceLabel}</label>
-          <textarea ref={inputRef} id="source-rows" name="rows" rows={5} value={rowsText} onChange={(event) => updateSource(event.target.value)} placeholder={strings.sourcePlaceholder} aria-describedby="source-hint" />
+          <textarea ref={inputRef} id="source-rows" name="rows" data-tool-input="rows" rows={5} value={rowsText} onChange={(event) => updateSource(event.target.value)} placeholder={strings.sourcePlaceholder} aria-describedby="source-hint" />
           <p id="source-hint" className="field-hint">{strings.sourceHint}</p>
           <div className="file-row">
             <label className="file-picker">{strings.chooseFile}<input type="file" aria-label={strings.chooseFile} accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(event) => { void onFile(event.target.files?.[0]); event.target.value = ""; }} /></label>
@@ -258,8 +258,8 @@ export function BulkBarcodeTool({ language = "en" }: { language?: string; string
           </div>
         </div>
         <div className="tool-side">
-          <div className="format-field"><label htmlFor="format">{strings.formatLabel}</label><select id="format" name="format" value={format} onChange={(event) => setFormat(event.target.value as Format)}>{(["code128", "ean13", "upca"] as Format[]).map((value) => <option key={value} value={value}>{strings.formats[value]}</option>)}</select></div>
-          <div className="format-field"><label htmlFor="export">{strings.exportLabel}</label><select id="export" name="export" value={exportFormat} onChange={(event) => setExportFormat(event.target.value as ExportFormat)}>{(["zip", "svg", "png", "pdf"] as ExportFormat[]).map((value) => <option key={value} value={value}>{strings.exports[value]}</option>)}</select></div>
+          <div className="format-field"><label htmlFor="format">{strings.formatLabel}</label><select id="format" name="format" data-tool-input="format" value={format} onChange={(event) => setFormat(event.target.value as Format)}>{(["code128", "ean13", "upca"] as Format[]).map((value) => <option key={value} value={value}>{strings.formats[value]}</option>)}</select></div>
+          <div className="format-field"><label htmlFor="export">{strings.exportLabel}</label><select id="export" name="export" data-tool-input="export" value={exportFormat} onChange={(event) => setExportFormat(event.target.value as ExportFormat)}>{(["zip", "svg", "png", "pdf"] as ExportFormat[]).map((value) => <option key={value} value={value}>{strings.exports[value]}</option>)}</select></div>
         </div>
       </div>
       <details className="more-options">
