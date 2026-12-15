@@ -1,0 +1,91 @@
+{
+  "title": "Cookie Policy | Bulk Barcode Generator",
+  "description": "Read which cookies and browser storage Bulk Barcode Generator uses for sign-in, security, preferences and checkout, plus how browser controls affect them.",
+  "h1": "Cookie Policy",
+  "heroText": "This policy explains how Bulk Barcode Generator uses cookies and similar browser storage. Effective 14 December 2026.",
+  "ctas": [
+    {
+      "label": "Review the privacy policy",
+      "href": "/privacy/",
+      "primary": true
+    },
+    {
+      "label": "Ask a storage question",
+      "href": "/contact/#message-form",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "storage-in-use",
+      "title": "Storage in use",
+      "body": "The site uses storage needed to deliver requested features, protect the service and remember choices. It does not use advertising cookies or optional analytics cookies.",
+      "items": [
+        {
+          "title": "Sign-in and security",
+          "body": "Session storage and cookies can keep you authenticated, protect forms, prevent misuse and remember a security decision. They are not used to build an advertising profile."
+        },
+        {
+          "title": "Preferences",
+          "body": "Settings such as a dismissed notice or display choice may be remembered so the site behaves consistently when you return."
+        },
+        {
+          "title": "Checkout",
+          "body": "The payment provider may use strictly necessary storage to process a purchase and prevent fraud. Its own policy governs information it controls independently."
+        }
+      ]
+    },
+    {
+      "id": "browser-controls",
+      "title": "Your browser controls",
+      "body": "Most browsers let you view, delete or block cookies and clear site data. Blocking required storage can prevent sign-in, checkout or saved preferences from working.",
+      "items": [
+        {
+          "title": "Clear stored data",
+          "body": "Use your browser's site-settings or privacy controls for this site. Removing storage can sign you out and reset preferences without deleting server-side account records."
+        },
+        {
+          "title": "Deletion is different",
+          "body": "Deleting browser storage is not the same as asking for account or support records to be deleted. Use the [privacy request page](/contact/) for that request."
+        },
+        {
+          "title": "Related information",
+          "body": "The [privacy policy](/privacy/) explains personal information, while the [terms of service](/terms/) cover account and service use."
+        }
+      ]
+    },
+    {
+      "id": "policy-updates",
+      "title": "Policy updates",
+      "body": "Any change to these storage practices will be reflected on this page with a revised effective date. Questions about a particular browser setting can be sent through the site's message form."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://site.example/#organization",
+        "name": "Bulk Barcode Generator",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "Article",
+        "@id": "https://site.example/cookies/#article",
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://site.example/cookies/"
+        },
+        "headline": "Cookie Policy",
+        "author": {
+          "@id": "https://site.example/#organization"
+        },
+        "publisher": {
+          "@id": "https://site.example/#organization"
+        },
+        "datePublished": "2026-12-14",
+        "dateModified": "2026-12-14"
+      }
+    ]
+  }
+}
