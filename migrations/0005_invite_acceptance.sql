@@ -1,0 +1,1 @@
+-- Invites and member promotion are included in the initial schema.

@@ -1,0 +1,94 @@
+{
+  "title": "Contact Bulk Barcode Generator Support",
+  "description": "Contact Bulk Barcode Generator about a wrong result, printing, plan billing, privacy or deletion. Learn what to include and what support cannot handle.",
+  "h1": "Contact Bulk Barcode Generator Support",
+  "heroText": "The message form on this page is the direct way to reach the person who runs Bulk Barcode Generator. Your message is stored for the owner, who can respond using the return details you provide.",
+  "ctas": [
+    {
+      "label": "Open the message form",
+      "href": "/contact/#message-form",
+      "primary": true
+    },
+    {
+      "label": "Read the testing methodology",
+      "href": "/methodology/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "message-details",
+      "title": "What to include",
+      "body": "Specific details make it possible to reproduce a problem without another round of questions.",
+      "items": [
+        {
+          "title": "Wrong barcode result",
+          "body": "Paste the exact source row from your Excel data, name the selected format, such as Code 128, and attach the unexpected output. State the encoded value you expected."
+        },
+        {
+          "title": "Printing or export issue",
+          "body": "Name the export type and describe the page size, scaling and label sheets used. Include whether a scan test failed and which device read the printed result."
+        },
+        {
+          "title": "Account or generation problem",
+          "body": "Give the plan name, approximate time and the action that failed. For batch limits, include the row count; never include your password or full payment card number."
+        },
+        {
+          "title": "Billing or refund",
+          "body": "Provide the purchase or renewal date, plan and receipt reference. For a refund, explain the issue and read the [refund policy](/refund/) before sending the form."
+        },
+        {
+          "title": "Privacy or deletion",
+          "body": "Say whether you want access, correction or deletion and identify the account concerned. The [privacy policy](/privacy/) explains the available requests."
+        }
+      ]
+    },
+    {
+      "id": "support-scope",
+      "title": "Response and support scope",
+      "body": "After submission, the form confirms receipt. The owner reviews messages in order and replies when needed, but a fixed response deadline is not guaranteed.",
+      "items": [
+        {
+          "title": "Printing checks",
+          "body": "The [print and scan testing methodology](/methodology/) explains how to isolate sizing, quiet-zone and contrast problems before you write."
+        },
+        {
+          "title": "Plan questions",
+          "body": "Current prices and entitlements are on the [pricing page](/pricing/). For a missing feature, describe the job it would complete rather than only naming a format."
+        },
+        {
+          "title": "Outside support",
+          "body": "The owner cannot allocate retail identifiers, certify a product code, or diagnose unrelated inventory systems. Printer and reader manufacturers remain responsible for their own hardware."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://site.example/#organization",
+        "name": "Bulk Barcode Generator",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "Article",
+        "@id": "https://site.example/contact/#article",
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://site.example/contact/"
+        },
+        "headline": "Contact Bulk Barcode Generator Support",
+        "author": {
+          "@id": "https://site.example/#organization"
+        },
+        "publisher": {
+          "@id": "https://site.example/#organization"
+        },
+        "datePublished": "2026-12-14",
+        "dateModified": "2026-12-14"
+      }
+    ]
+  }
+}
