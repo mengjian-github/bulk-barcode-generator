@@ -17,7 +17,7 @@ _(none yet)_
 - 2026-12-14 · 首页免费额度固定为每批 100 行、每月 20 批、本机 3 个预设；签名始终是贯穿校验、预览与导出的黄色原始行号脊。 — why: 冻结文案与站点事实要求全站同一数值；逐行可追溯和原顺序导出是本站相对普通批量条码工具的核心差异。 (from run_520cea71-48f-design)
 
 ## Open issues
-- 2026-12-15 · QA keeps finding: route-1:jtbd-e2e-failed:generate:barcode.generate:capability_action_failed: observed error state — why: it blocked 2 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 2×] (from run_d9d71ac1-e27-infra-qa)
+- 2026-12-15 · QA keeps finding: route-1:jtbd-e2e-failed:generate:barcode.generate:capability_action_failed: observed error state — why: it blocked 3 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 3×] (from run_a97e8e17-7c5-infra-qa)
 - 2026-12-15 · QA keeps finding: commerce:google-sign-in: the Google sign-in control is on the page but never visible to a visitor — why: it blocked 2 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 2×] (from run_9a0968cf-c0c-infra-qa)
 
 ## Lessons
