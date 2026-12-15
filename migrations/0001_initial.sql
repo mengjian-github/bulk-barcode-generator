@@ -127,10 +127,8 @@ CREATE TABLE IF NOT EXISTS shipsite_events (
   name TEXT NOT NULL,
   path TEXT,
   props TEXT,
-  props_json TEXT,
   occurred_at TEXT,
-  sid TEXT,
-  created_at TEXT NOT NULL
+  sid TEXT
 );
 CREATE TABLE IF NOT EXISTS contact_messages (
   id TEXT PRIMARY KEY,

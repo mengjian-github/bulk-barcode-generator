@@ -65,9 +65,8 @@ export function PricingPage({ content, config, route }: NativePageProps) {
         <div className="billing-toggle" role="group" aria-label="Billing period"><button type="button" aria-pressed={!annual} onClick={() => setAnnual(false)}>{strings.monthly}</button><button type="button" aria-pressed={annual} onClick={() => setAnnual(true)}>{strings.yearly}</button></div>
         {notice ? <p role="status" className="checkout-notice">{notice} <a href="/#tool">Use the free tool</a></p> : null}
       </div></header>
-      <section id={plans.id} className="pricing-plans"><div className="site-container"><h2 className="sr-only">{plans.title}</h2>
-        <div className="pricing-grid" data-billing="month" hidden={annual}>{renderPlans(monthly, false)}</div>
-        <div className="pricing-grid" data-billing="year" hidden={!annual}>{renderPlans(yearly, true)}</div>
+      <section id={plans.id} className="pricing-plans"><div className="site-container"><h2>{plans.title}</h2>
+        <div className="pricing-grid" data-billing={annual ? "year" : "month"}>{renderPlans(annual ? yearly : monthly, annual)}</div>
         <RichText className="pricing-intro" text={plans.body} />
       </div></section>
       <section id={comparison.id} className="page-section comparison-section"><div className="site-container"><h2>{comparison.title}</h2><RichText text={comparison.body} /><PageTable section={comparison} /></div></section>
