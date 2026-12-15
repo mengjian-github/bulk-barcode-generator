@@ -1,0 +1,160 @@
+{
+  "title": "Barcode Testing Methodology | Bulk Barcode Generator",
+  "description": "See how Bulk Barcode Generator records batch accuracy, browser performance, print layouts and scan tests without claiming untested pass rates.",
+  "h1": "Barcode testing methodology",
+  "heroText": "Every meaningful test record keeps its input, browser, paper, print settings, reading device and result together. No first-scan pass rate is published yet, so this page gives a verification method rather than a promise of universal compatibility.",
+  "ctas": [
+    {
+      "label": "Test a small batch",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "About the maintainer",
+      "href": "/about/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "test-records",
+      "title": "Test record fields",
+      "body": "A result is interpretable only with its conditions attached. Start with the [free batch tool](/), then keep a separate record for each hardware and paper combination.",
+      "items": [
+        {
+          "title": "Batch identity",
+          "body": "Keep the test date, barcode format, source-row count, valid and invalid counts, export type and a stable sample identifier. Use synthetic or permissioned data rather than sensitive stock records."
+        },
+        {
+          "title": "Environment",
+          "body": "Record device class, browser version, operating system, printer, paper or label sheet, print scale and reading device. A result without these fields cannot support a like-for-like comparison."
+        },
+        {
+          "title": "Outcome",
+          "body": "Separate successful decoding, readable display text, correct source-row mapping and usable label placement. Preserve failures and retries instead of reporting only the final successful attempt."
+        },
+        {
+          "title": "Data handling",
+          "body": "The [privacy policy](/privacy/) describes local source-list processing. Test notes should identify the sample without exposing customer, supplier or commercially sensitive identifiers."
+        }
+      ]
+    },
+    {
+      "id": "batch-accuracy",
+      "title": "Batch accuracy checks",
+      "body": "Accuracy covers more than whether bars appear. The test set must challenge parsing, validation, generation and the mapping between exported files and source rows.",
+      "steps": [
+        {
+          "title": "Build a known set",
+          "body": "Include valid examples, quoted CSV fields, blank lines, repeated values and deliberately invalid rows. Keep expected results beside the inputs so a reviewer does not calculate them from the tool’s own output."
+        },
+        {
+          "title": "Check rules independently",
+          "body": "Compare character and length errors with the relevant format rules. For EAN-13, calculate the expected check digit independently using [GS1’s explanation](https://www.gs1india.org/blog/ean-13-the-barcode-number) before comparing results."
+        },
+        {
+          "title": "Reconcile the export",
+          "body": "Compare input, accepted, rejected, generated and exported counts. Match first, middle and last outputs to their original row numbers, and investigate any missing result, unexpected duplicate or changed sequence."
+        }
+      ]
+    },
+    {
+      "id": "browser-performance",
+      "title": "Browser performance checks",
+      "body": "A batch range is described as tested only for the device classes actually exercised. A desktop result cannot establish phone performance.",
+      "items": [
+        {
+          "title": "Device coverage",
+          "body": "Include current desktop browsers and phones with approximately 4 GB of memory before describing a batch size as tested across those classes. Keep each environment in its own record."
+        },
+        {
+          "title": "Responsive operation",
+          "body": "Record input size, elapsed time, visible progress and whether the page remains usable while rows are checked and files are prepared. A frozen page or failed download is a failed run, not an estimated pass."
+        },
+        {
+          "title": "Boundary behavior",
+          "body": "Increase row counts in measured steps and record when processing slows or memory pressure interrupts completion. Any recommendation to split a batch must name the environment where that boundary was observed."
+        }
+      ]
+    },
+    {
+      "id": "print-and-scan",
+      "title": "Print and scan checks",
+      "body": "Physical output needs its own test. Software decoding can support a diagnosis, but it does not replace the printer, paper and reading device used in the real workflow.",
+      "steps": [
+        {
+          "title": "Print a fixed sample",
+          "body": "Use the same exported files at 100% scale on the intended paper or label sheets. Record the printer and settings, and inspect cropped bars, stretched artwork, caption placement and the quiet zone."
+        },
+        {
+          "title": "Test the first attempt",
+          "body": "Select first, middle and last labels and try the intended reading device once per label. Store each first-scan outcome separately from later attempts made after changing angle, light or distance."
+        },
+        {
+          "title": "Use a second check",
+          "body": "An [open-source decoding project](https://github.com/zxing-js/browser) can help examine a camera image independently. Treat that result as supporting evidence; retain the physical-device outcome as the primary record."
+        },
+        {
+          "title": "Publish with conditions",
+          "body": "When enough records exist, report the sample size, date and exact environment beside any rate. Never pool unlike printers, papers or devices into a single compatibility promise."
+        }
+      ]
+    },
+    {
+      "id": "corrections-and-review",
+      "title": "Corrections and review",
+      "body": "Last reviewed 14 December 2026. The method is reviewed at least every 90 days and whenever validation, generation or export behavior changes.",
+      "items": [
+        {
+          "title": "Correct the record",
+          "body": "A correction identifies the affected sample, the changed result, the reason and the new review date. Superseded conclusions are removed rather than left beside a contradictory replacement."
+        },
+        {
+          "title": "Report a reproducible issue",
+          "body": "Use the [contact form](/contact/) with the format, browser, original row number, expected outcome and observed outcome. Attach a minimal example with sensitive values removed."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://site.example/#organization",
+        "name": "Bulk Barcode Generator",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "Article",
+        "headline": "Barcode testing methodology",
+        "description": "How batch accuracy, browser performance, print layouts and first-scan results are recorded and reviewed.",
+        "dateModified": "2026-12-14",
+        "mainEntityOfPage": "https://site.example/methodology/",
+        "author": {
+          "@id": "https://site.example/#organization"
+        },
+        "publisher": {
+          "@id": "https://site.example/#organization"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://site.example/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Testing Methodology",
+            "item": "https://site.example/methodology/"
+          }
+        ]
+      }
+    ]
+  }
+}

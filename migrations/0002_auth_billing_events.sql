@@ -1,0 +1,1 @@
+-- Included in the consolidated 0001_initial.sql migration for this unapplied database.

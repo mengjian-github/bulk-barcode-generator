@@ -1,0 +1,1345 @@
+{
+  "title": "Bulk Barcode Generator – Free Excel, CSV & PDF Tool",
+  "description": "Generate barcodes in bulk from Excel or CSV. Fix invalid rows, preview every label, and download ordered PNG, SVG, ZIP or print-ready PDF files locally.",
+  "brandName": "Bulk Barcode Generator",
+  "domain": "bulk-barcode-generator.shipsite-preview.dev",
+  "language": "en",
+  "locales": [],
+  "routes": [
+    {
+      "path": "/",
+      "contentKey": "home",
+      "title": "Bulk Barcode Generator – Free Excel, CSV & PDF Tool",
+      "description": "Free bulk barcode generator for Excel data and CSV import. Fix invalid rows, preview labels, and download ordered PNG, SVG, ZIP or print-ready PDF files in your browser.",
+      "index": true,
+      "canonical": "/",
+      "navLabel": "Barcode Generator",
+      "role": "home",
+      "routeArchetype": "home_tool",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "744bc7d4eda4b524f39d2f6e386371a3d337046ca40f17339ad9d23e0f6a35af",
+      "requiredStates": [
+        "empty",
+        "selected_or_uploaded",
+        "processing",
+        "success",
+        "validation_error",
+        "runtime_error",
+        "reset"
+      ],
+      "requiredActions": [
+        "select_or_upload",
+        "preview_source",
+        "start_or_confirm_processing",
+        "preview_result",
+        "download",
+        "replace_or_reset"
+      ],
+      "copyContractRef": "copy:ccf4e78d26e279e5bead96f5dfb0ff20a401e1cb3bcf8fe9a458f7a7acc91bc2",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-14"
+    },
+    {
+      "path": "/pricing/",
+      "contentKey": "pricing",
+      "title": "Bulk Barcode Generator Pricing — Free, Pro & Team",
+      "description": "Bulk Barcode Generator pricing: compare Free, Pro and Team workspaces, monthly or yearly billing, batch limits, presets, templates and cancellation terms.",
+      "index": true,
+      "canonical": "/pricing/",
+      "navLabel": "Pricing",
+      "role": "pricing",
+      "routeArchetype": "pricing",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/pricing/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "cc2a33720423685966c2795083091d849d203e8ceec4bf52d25e367d5601f296",
+      "requiredStates": [
+        "plans_ready",
+        "checkout_unavailable_or_removed"
+      ],
+      "requiredActions": [
+        "inspect_plan_limits",
+        "select_plan_or_contact"
+      ],
+      "copyContractRef": "copy:844b7af3973193d3bba43fb19882201988880258cf3d654c6ae846f700ca0877",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-14"
+    },
+    {
+      "path": "/methodology/",
+      "contentKey": "methodology",
+      "title": "Barcode Testing Methodology | Bulk Barcode Generator",
+      "description": "See how Bulk Barcode Generator records batch accuracy, browser performance, print layouts and scan tests without claiming untested pass rates.",
+      "index": false,
+      "canonical": "/methodology/",
+      "navLabel": "Testing Methodology",
+      "role": "feature",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/methodology/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "ccb0c102d5e6fc44ae3b285ed019d95f97f32f90624f04c39f23a767291f632f",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:880e603a5a7dacaec98b7db0c0cdc1e0ab479bbd4870dada1141cdfebcec9d32",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-14"
+    },
+    {
+      "path": "/about/",
+      "contentKey": "about",
+      "title": "About Bulk Barcode Generator",
+      "description": "Who Bulk Barcode Generator is for, how it turns lists into ordered labels, what it does not do, and how its independent owner handles corrections.",
+      "index": false,
+      "canonical": "/about/",
+      "navLabel": "About",
+      "role": "about",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/about/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "e821537181b575910a6c8dc0ad1c4e04019d6121a39745fff0fd3c9e7a9691dc",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:0519d81fecb56ec24c9b9929ca3887f519e1e0857e135c09167a3df91e840840",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-14"
+    },
+    {
+      "path": "/contact/",
+      "contentKey": "contact",
+      "title": "Contact Bulk Barcode Generator Support",
+      "description": "Contact Bulk Barcode Generator about a wrong result, printing, plan billing, privacy or deletion. Learn what to include and what support cannot handle.",
+      "index": false,
+      "canonical": "/contact/",
+      "navLabel": "Contact",
+      "role": "contact",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/contact/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "7ae23d5b7332721c9e48bc3bebe9f651f325cf8106d0af4fbedbecefac82c366",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:7e2b172530a4642208dfaeeb2de73e405e5bad8558dcf0facc40abec05ee01fa",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-14"
+    },
+    {
+      "path": "/privacy/",
+      "contentKey": "privacy",
+      "title": "Privacy Policy | Bulk Barcode Generator",
+      "description": "Read how Bulk Barcode Generator handles barcode values, account details, billing records, support messages, retention, service providers and privacy requests.",
+      "index": false,
+      "canonical": "/privacy/",
+      "navLabel": "Privacy",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/privacy/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "a794bfba7d20aae0606bbe4d4f22884b29919c8513674f81aa6024e59133e511",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:649ad58aa1c2fcc400f08bc56ebab0e07ebb52bdc6dd2bc7bbdd74e893aedb54",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-14"
+    },
+    {
+      "path": "/terms/",
+      "contentKey": "terms",
+      "title": "Terms of Service | Bulk Barcode Generator",
+      "description": "Read the terms for accounts, paid plans, acceptable use, generated barcode files, print checks, cancellations, liability and independent status.",
+      "index": false,
+      "canonical": "/terms/",
+      "navLabel": "Terms",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/terms/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "7bf15faba293b08e3c61dfd448a6c715f41aa1aca1795495e0737609ae0e4736",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:7dfb25c6b02303637fc99eb8929b3ebe76b72ce0cc6f3ea301acf3e88a967e59",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-14"
+    },
+    {
+      "path": "/cookies/",
+      "contentKey": "cookies",
+      "title": "Cookie Policy | Bulk Barcode Generator",
+      "description": "Read which cookies and browser storage Bulk Barcode Generator uses for sign-in, security, preferences and checkout, plus how browser controls affect them.",
+      "index": false,
+      "canonical": "/https://site.example/cookies/",
+      "navLabel": "Cookie Policy | Bulk Barcode Generator",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/cookies/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "5baae1268a9a6e4ceb21891e77ce0525593aad89b28b4ef5d144de84a1d41a37",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:16bd0b23e6e46051c81af42acc6c2f18d5205d14a6921513fec5c85a523b9321",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-14"
+    },
+    {
+      "path": "/refund/",
+      "contentKey": "refund",
+      "title": "Refund Policy | Bulk Barcode Generator",
+      "description": "Read how to cancel a paid plan, request a refund review, report an incorrect charge and find out how approved refunds are returned.",
+      "index": false,
+      "canonical": "/https://site.example/refund/",
+      "navLabel": "Refund Policy | Bulk Barcode Generator",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/refund/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "a751c61dab896ddc6785dae7332e0ab8ee6649b50c3c3e80d6c7313c27c63272",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:43cb461c44ee2feb9e3a33611f4137c98e31609354b7c1b6ccb97414e4929aac",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-14"
+    }
+  ],
+  "nav": [
+    {
+      "label": "Generator",
+      "href": "/"
+    },
+    {
+      "label": "Pricing",
+      "href": "/pricing/"
+    },
+    {
+      "label": "Methodology",
+      "href": "/methodology/"
+    }
+  ],
+  "navGroups": [],
+  "navMore": [],
+  "design": {
+    "background": "#e7eef0",
+    "surface": "#ffffff",
+    "text": "#142b33",
+    "accent": "#155e63",
+    "font": "system-ui, sans-serif"
+  },
+  "visual": {
+    "layoutArchetype": "",
+    "navigationModel": "",
+    "heroComposition": "",
+    "radiusFamily": "",
+    "buttonGeometry": "",
+    "surfaceTreatment": "",
+    "backgroundTexture": "",
+    "dataDisplay": "",
+    "iconLanguage": "",
+    "sectionSequence": [],
+    "density": "comfortable",
+    "motion": "subtle",
+    "motionMotifs": [
+      "",
+      "",
+      ""
+    ],
+    "typeScale": 1.45,
+    "headingWeight": 600,
+    "headingCase": "none",
+    "contentMeasure": 72,
+    "maxWidth": 1200,
+    "colors": {
+      "background": "#e7eef0",
+      "surface": "#ffffff",
+      "text": "#142b33",
+      "accent": "#155e63",
+      "secondary": "#f2c94c",
+      "gradient": {
+        "angle": 165,
+        "from": "#cedddf",
+        "to": "#a8c3c6"
+      },
+      "font": "'Source Sans 3', sans-serif",
+      "headingFont": "'Barlow Semi Condensed', sans-serif"
+    },
+    "variantDefaults": {
+      "hero": "",
+      "tool": "",
+      "toast": "",
+      "steps": "",
+      "cards": "",
+      "media": "",
+      "table": "",
+      "faq": "",
+      "actions": "",
+      "form": ""
+    },
+    "aestheticDirection": "",
+    "customDialect": {
+      "space": {
+        "related": 0.9,
+        "group": 1.05,
+        "section": 1.15
+      },
+      "displayFloorBoost": 1,
+      "textureOpacity": 0,
+      "motion": {
+        "duration": 0.8,
+        "distance": 0.7,
+        "ease": "cubic-bezier(0.3,0,0.2,1)"
+      }
+    },
+    "firstScreenBrief": "",
+    "brandVoice": {
+      "headline": "Every label keeps its line.",
+      "lede": "Check each source row, keep valid work moving, and export labels in the same order you supplied."
+    },
+    "signatureObject": "",
+    "subjectInventory": []
+  },
+  "composition": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "tool",
+          "emphasis": "lead",
+          "capability": "barcode-svg-to-png"
+        },
+        {
+          "type": "hero",
+          "variant": "单行工具刊头，冻结 H1，无引导句或图片压在工具上方",
+          "emphasis": "lead"
+        },
+        {
+          "type": "toast",
+          "variant": "工作区底部持续更新的阶段与错误文本",
+          "label": "Batch status"
+        },
+        {
+          "type": "row",
+          "variant": "源行交接段",
+          "children": [
+            {
+              "type": "aside",
+              "span": 4,
+              "sticky": true,
+              "children": [
+                {
+                  "type": "prose",
+                  "source": "how-it-works",
+                  "emphasis": "lead"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 8,
+              "children": [
+                {
+                  "type": "steps",
+                  "variant": "真实四步，黄色行号脊贯穿，不使用零填充编号",
+                  "source": "how-it-works"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "variant": "两列格式登记行；标题在上正文在下，额度只占自己的一条",
+          "source": "formats-and-limits"
+        },
+        {
+          "type": "row",
+          "variant": "打印复核段",
+          "children": [
+            {
+              "type": "group",
+              "span": 5,
+              "children": [
+                {
+                  "type": "media",
+                  "variant": "原创抽象标签序列，整栏呈现，图注在下",
+                  "source": "printing-and-export"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "prose",
+                  "source": "printing-and-export",
+                  "emphasis": "lead"
+                },
+                {
+                  "type": "steps",
+                  "variant": "输出到扫描的真实顺序",
+                  "source": "printing-and-export"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "faq",
+          "variant": "单列折叠问答，问上答下，无框"
+        },
+        {
+          "type": "row",
+          "variant": "回到本页工具的唯一收尾",
+          "children": [
+            {
+              "type": "group",
+              "span": 8,
+              "children": [
+                {
+                  "type": "prose",
+                  "source": "back-to-tool"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 4,
+              "children": [
+                {
+                  "type": "actions",
+                  "variant": "下划线动作 Generate my barcodes，指向 #tool，点击区域至少 44px",
+                  "source": "back-to-tool"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "routeCompositions": {
+    "/pricing/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "定价刊头与月付默认视图，无散文促销带"
+          },
+          {
+            "type": "cards",
+            "variant": "Free、Pro、Team 三档并排；月年切换；Pro 黄色脊与唯一实心主按钮；价格只出现一次",
+            "source": "plans"
+          },
+          {
+            "type": "table",
+            "variant": "冻结比较表，Pro 列轻微色阶强调，数字等宽",
+            "source": "comparison",
+            "mobilePresentation": "cards"
+          },
+          {
+            "type": "faq",
+            "variant": "折叠账单问答",
+            "source": "faq"
+          },
+          {
+            "type": "statusStrip",
+            "variant": "安静的结账信任行与支付方式",
+            "source": "checkout-trust"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/methodology/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "方法刊头，主链接直达首页小批工具"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "aside",
+                "span": 4,
+                "sticky": true,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "test-records"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 8,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "可复现记录字段清单",
+                    "source": "test-records"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "steps",
+            "variant": "独立预期、规则与导出对账三步",
+            "source": "batch-accuracy"
+          },
+          {
+            "type": "cards",
+            "variant": "设备、响应和边界三类记录，不显示虚构指标",
+            "source": "browser-performance"
+          },
+          {
+            "type": "steps",
+            "variant": "首中末与首次扫描的固定复核顺序",
+            "source": "print-and-scan"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 8,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "corrections-and-review"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 4,
+                "children": [
+                  {
+                    "type": "actions",
+                    "variant": "联系纠正与回首页测试两个安静文字动作",
+                    "source": "corrections-and-review"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/about/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "关于刊头，站名只出现一次"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "how-results-are-made"
+                  }
+                ]
+              },
+              {
+                "type": "aside",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "本地处理、设备限制与验证三个事实",
+                    "source": "how-results-are-made"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "variant": "三条明确不做，无图标卡片",
+            "source": "product-boundaries"
+          },
+          {
+            "type": "prose",
+            "variant": "独立维护者与同段联系入口，不以站点地图收尾",
+            "source": "who-runs-it"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/contact/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "联系刊头，立即说明表单是唯一人工入口"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "按问题类型组织的发送前清单",
+                    "source": "message-details"
+                  }
+                ]
+              },
+              {
+                "type": "form",
+                "variant": "id=message-form 的 data-shipsite-contact 工作表单，平台投递与可见回执",
+                "label": "Message form",
+                "span": 7,
+                "capability": "contact-message",
+                "children": [
+                  {
+                    "type": "input",
+                    "label": "Name",
+                    "name": "name",
+                    "required": true,
+                    "inputType": "text"
+                  },
+                  {
+                    "type": "input",
+                    "label": "Email",
+                    "name": "email",
+                    "required": true,
+                    "inputType": "email"
+                  },
+                  {
+                    "type": "textarea",
+                    "label": "Message",
+                    "name": "message",
+                    "placeholder": "Include the format, original row number, expected result and observed result.",
+                    "required": true
+                  }
+                ]
+              },
+              {
+                "type": "toast",
+                "variant": "发送中、已收到与失败状态原位显示",
+                "label": "Message status",
+                "span": 7
+              }
+            ]
+          },
+          {
+            "type": "prose",
+            "variant": "回复预期与支持边界，不重复上方清单",
+            "source": "support-scope"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/privacy/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "prose",
+            "source": "information-handled"
+          },
+          {
+            "type": "prose",
+            "source": "use-sharing-retention"
+          },
+          {
+            "type": "prose",
+            "source": "your-choices"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/terms/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "prose",
+            "source": "service-and-accounts"
+          },
+          {
+            "type": "prose",
+            "source": "output-responsibility"
+          },
+          {
+            "type": "prose",
+            "source": "availability-liability"
+          },
+          {
+            "type": "prose",
+            "source": "independence-contact"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/cookies/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "prose",
+            "source": "storage-in-use"
+          },
+          {
+            "type": "prose",
+            "source": "browser-controls"
+          },
+          {
+            "type": "prose",
+            "source": "policy-updates"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/refund/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero"
+          },
+          {
+            "type": "prose",
+            "source": "cancel-and-request"
+          },
+          {
+            "type": "prose",
+            "source": "decisions-and-returns"
+          },
+          {
+            "type": "prose",
+            "source": "related-policies"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "tool",
+            "emphasis": "lead",
+            "capability": "barcode-svg-to-png"
+          },
+          {
+            "type": "hero",
+            "variant": "单行工具刊头，冻结 H1，无引导句或图片压在工具上方",
+            "emphasis": "lead"
+          },
+          {
+            "type": "toast",
+            "variant": "工作区底部持续更新的阶段与错误文本",
+            "label": "Batch status"
+          },
+          {
+            "type": "row",
+            "variant": "源行交接段",
+            "children": [
+              {
+                "type": "aside",
+                "span": 4,
+                "sticky": true,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "how-it-works",
+                    "emphasis": "lead"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 8,
+                "children": [
+                  {
+                    "type": "steps",
+                    "variant": "真实四步，黄色行号脊贯穿，不使用零填充编号",
+                    "source": "how-it-works"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "variant": "两列格式登记行；标题在上正文在下，额度只占自己的一条",
+            "source": "formats-and-limits"
+          },
+          {
+            "type": "row",
+            "variant": "打印复核段",
+            "children": [
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "media",
+                    "variant": "原创抽象标签序列，整栏呈现，图注在下",
+                    "source": "printing-and-export"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "printing-and-export",
+                    "emphasis": "lead"
+                  },
+                  {
+                    "type": "steps",
+                    "variant": "输出到扫描的真实顺序",
+                    "source": "printing-and-export"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "faq",
+            "variant": "单列折叠问答，问上答下，无框"
+          },
+          {
+            "type": "row",
+            "variant": "回到本页工具的唯一收尾",
+            "children": [
+              {
+                "type": "group",
+                "span": 8,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "back-to-tool"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 4,
+                "children": [
+                  {
+                    "type": "actions",
+                    "variant": "下划线动作 Generate my barcodes，指向 #tool，点击区域至少 44px",
+                    "source": "back-to-tool"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    }
+  },
+  "capabilities": [
+    {
+      "id": "barcode-svg-to-png",
+      "title": "Barcode SVG to PNG export",
+      "summary": "把工作台已生成的单张条码 SVG 在访客浏览器内解码并重编码为 PNG；整批校验、顺序清单、ZIP 和 PDF 由 batch-barcode-workbench 的真实代码完成。",
+      "operation": "file-transform",
+      "params": {
+        "targetMimeType": "image/png",
+        "targetExtension": "png",
+        "maxInputBytes": 5242880,
+        "acceptMimeTypes": [
+          "image/svg+xml"
+        ],
+        "rejectMessage": "Choose a barcode SVG generated by this tool."
+      },
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "SVG 解码与 PNG 编码在浏览器内完成，不上传条码值或文件。",
+      "inputs": [
+        {
+          "id": "source",
+          "kind": "file",
+          "label": "Generated barcode SVG",
+          "required": true,
+          "accept": [
+            "image/svg+xml",
+            ".svg"
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "file",
+          "label": "PNG barcode",
+          "downloadName": "{name}.png",
+          "mimeType": "image/png"
+        }
+      ],
+      "states": {
+        "idle": "Generate a barcode before exporting.",
+        "working": "Rasterizing this barcode as PNG",
+        "success": "Your PNG barcode is ready.",
+        "error": "This SVG could not be converted. Keep the checked batch and try again.",
+        "empty": "No generated barcode is available yet."
+      },
+      "validation": [
+        {
+          "id": "generated-svg",
+          "rule": "source is an SVG produced by the current checked batch",
+          "message": "Choose a barcode SVG generated by this tool."
+        }
+      ],
+      "limits": {
+        "maxInputBytes": 5242880,
+        "notes": "只转换当前批次已生成的矢量条码，不读取访客其他图片。"
+      },
+      "telemetry": [
+        "export"
+      ]
+    },
+    {
+      "id": "contact-message",
+      "title": "Contact message check",
+      "summary": "在平台 data-shipsite-contact 表单提交前清理消息首尾空白；实际投递与回执由站点已有的平台联系表单完成。",
+      "operation": "text-transform",
+      "params": {
+        "pipeline": [
+          "trim"
+        ],
+        "sourceInput": "message"
+      },
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "消息与回复资料按隐私政策存储给站点所有者，不进入公开内容。",
+      "inputs": [
+        {
+          "id": "name",
+          "kind": "text",
+          "label": "Name",
+          "required": true
+        },
+        {
+          "id": "email",
+          "kind": "text",
+          "label": "Email",
+          "required": true
+        },
+        {
+          "id": "message",
+          "kind": "text",
+          "label": "Message",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "text",
+          "label": "Message status"
+        }
+      ],
+      "states": {
+        "idle": "Write a message for the owner.",
+        "working": "Sending your message",
+        "success": "Message received by the owner.",
+        "error": "The message was not sent. Check the fields and try again.",
+        "empty": "Add your message and return details."
+      },
+      "validation": [
+        {
+          "id": "message-not-empty",
+          "rule": "trim(message).length 0",
+          "message": "Write a message before sending."
+        }
+      ],
+      "limits": {
+        "notes": "平台表单负责存储与回执；浏览器转换只清理空白，不冒充投递。"
+      },
+      "telemetry": [
+        "contact-message-run"
+      ]
+    }
+  ],
+  "toolSpecs": [],
+  "runtimeRequirements": {
+    "requiresCapability": true,
+    "requiredCapabilityOperations": [
+      "file-transform"
+    ],
+    "requiresAuth": true,
+    "requiresBilling": true
+  },
+  "publicSalesAllowed": true,
+  "runtimePrivacy": {
+    "analytics": "aggregate",
+    "requiresConsent": false
+  },
+  "demandSelectionHash": "592ac603301598be0a3304a6e5201e21324405bfa09593177ecd71b36d022036",
+  "assetPlan": [
+    {
+      "path": "/images/entities/monthly-batch-allowance.svg",
+      "subject": "Batches each month",
+      "purpose": "",
+      "alt": "Batches each month",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "monthly-batch-allowance",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/rows-per-batch.svg",
+      "subject": "Rows per batch",
+      "purpose": "",
+      "alt": "Rows per batch",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "rows-per-batch",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/saved-presets.svg",
+      "subject": "Saved presets",
+      "purpose": "",
+      "alt": "Saved presets",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "saved-presets",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/custom-templates.svg",
+      "subject": "Custom templates",
+      "purpose": "",
+      "alt": "Custom templates",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "custom-templates",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/workspace-members.svg",
+      "subject": "Members",
+      "purpose": "",
+      "alt": "Members",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "workspace-members",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/cross-device-sync.svg",
+      "subject": "Cross-device sync",
+      "purpose": "",
+      "alt": "Cross-device sync",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "cross-device-sync",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/shared-workspace.svg",
+      "subject": "Shared workspace",
+      "purpose": "",
+      "alt": "Shared workspace",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "shared-workspace",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/export-queue.svg",
+      "subject": "Export queue",
+      "purpose": "",
+      "alt": "Export queue",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "export-queue",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    }
+  ],
+  "recipeCss": ":root{--background:#E7EEF0;--surface:#FFFFFF;--surface-alt:#F4F7F7;--text:#142B33;--accent:#155E63;--on-accent:#FFFFFF;--secondary:#F2C94C;--line:#7C9297;--radius:16px;--field:#155E63;--row-spine:#F2C94C;--muted:#49646B;--error:#9F2D2D}html{background:var(--background);color:var(--text);font-family:'Source Sans 3',sans-serif}body{background:var(--background);color:var(--text);font-size:17px;line-height:1.6}h1,h2,h3,.ss-brand{font-family:'Barlow Semi Condensed',sans-serif;font-weight:600;letter-spacing:0;text-wrap:balance}p,li{text-wrap:pretty}.ss-header,.ss-hero{background:var(--field);color:var(--surface)}.ss-header a{color:var(--surface)}.ss-tool,.ss-card,.ss-plan{background:var(--surface);color:var(--text);border:0;border-radius:var(--radius);box-shadow:none}.ss-primary{appearance:none;background:var(--accent);color:var(--on-accent);border:2px solid var(--accent);border-radius:10px;font-weight:600;cursor:pointer;transition:background-color 180ms ease,border-color 180ms ease,transform 120ms ease}.ss-primary:hover{background:#0E484C;border-color:#0E484C}.ss-primary:active{background:#0A383B;border-color:#0A383B;transform:translateY(2px)}.ss-primary:focus-visible,.ss-secondary:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--secondary);outline-offset:3px}.ss-primary[aria-disabled=true],.ss-primary:disabled{background:#6F999B;border-color:#6F999B;color:#FFFFFF;cursor:not-allowed}.ss-secondary{appearance:none;background:var(--surface);color:var(--accent);border:2px solid var(--accent);border-radius:10px;font-weight:600;cursor:pointer}.ss-secondary:hover{background:#DCE9E9}.ss-secondary:active{background:#C4DADB}input,textarea,select{background:var(--surface);color:var(--text);border:2px solid #6B858B;border-radius:10px;font:inherit;accent-color:var(--accent)}input:hover,textarea:hover,select:hover{border-color:var(--accent)}input:disabled,textarea:disabled,select:disabled{background:#DDE5E7;color:#60767C;cursor:not-allowed}select{appearance:none}.ss-drop{background:var(--surface-alt);border:2px dashed #52747A;border-radius:12px}.ss-drop.is-dragover{background:#DCE9E9;border-color:var(--accent)}.source-row,.ss-result-row{border-left:8px solid var(--row-spine)}.ss-result-row{background:var(--surface-alt);border-radius:8px}.ss-result-row.is-current{background:#FFF4C7}.ss-status{color:var(--muted)}.ss-status[data-tone=error]{color:var(--error)}.ss-plan[data-featured=true]{border-top:8px solid var(--secondary)}.ss-table th,.ss-table td{border-bottom:1px solid #7C9297;font-variant-numeric:tabular-nums}.ss-section+.ss-section{border:0}::selection{background:var(--secondary);color:var(--text)}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}",
+  "qualityContractVersion": "site-factory-v2.1@2.1.0",
+  "runtimeCapabilityTruth": {
+    "executableCapabilityIds": [
+      "barcode-svg-to-png",
+      "contact-message"
+    ],
+    "authE2E": true,
+    "billingE2E": false,
+    "backendMode": "WORKER_REQUIRED"
+  },
+  "fontLinks": [
+    "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;700&display=swap"
+  ],
+  "ogImage": null,
+  "brandLogo": "/brand/logo.svg",
+  "footerGroups": [
+    {
+      "title": "Product",
+      "links": [
+        {
+          "label": "Barcode Generator",
+          "href": "/"
+        },
+        {
+          "label": "Pricing",
+          "href": "/pricing/"
+        },
+        {
+          "label": "Testing Methodology",
+          "href": "/methodology/"
+        }
+      ]
+    },
+    {
+      "title": "Company",
+      "links": [
+        {
+          "label": "About",
+          "href": "/about/"
+        },
+        {
+          "label": "Contact",
+          "href": "/contact/"
+        }
+      ]
+    },
+    {
+      "title": "Legal",
+      "links": [
+        {
+          "label": "Privacy",
+          "href": "/privacy/"
+        },
+        {
+          "label": "Terms",
+          "href": "/terms/"
+        },
+        {
+          "label": "Cookies",
+          "href": "/cookies/"
+        },
+        {
+          "label": "Refunds",
+          "href": "/refund/"
+        }
+      ]
+    }
+  ],
+  "footerNote": "Bulk Barcode Generator is an independent site run by its owner. It is not affiliated with GS1 or any spreadsheet, printer or reading-device brand; verify a printed sample with your own equipment before a production run.",
+  "analyticsTags": {
+    "ga4": "G-81RKJE413P",
+    "clarity": "zsxz0i1pdv",
+    "gtm": "GTM-T4MJHJXR"
+  }
+}
