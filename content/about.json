@@ -1,0 +1,96 @@
+{
+  "title": "About Bulk Barcode Generator",
+  "description": "Who Bulk Barcode Generator is for, how it turns lists into ordered labels, what it does not do, and how its independent owner handles corrections.",
+  "h1": "About Bulk Barcode Generator",
+  "heroText": "Bulk Barcode Generator is for people working from product or stock lists in retail, ecommerce and warehouse operations. It is built for the moment when an existing spreadsheet needs to become a usable set of labels.",
+  "ctas": [
+    {
+      "label": "Use the barcode tool",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Read the testing method",
+      "href": "/methodology/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "how-results-are-made",
+      "title": "How results are made",
+      "body": "The tool reads pasted spreadsheet rows or a local CSV file, checks each value and returns ordered barcode images or print-ready label files. Invalid entries remain traceable to their original rows instead of disappearing from the batch.",
+      "items": [
+        {
+          "title": "Local batch work",
+          "body": "Validation, generation and export run in your browser, so raw product or stock lists are not uploaded for core use. The [privacy policy](/privacy/) distinguishes this local work from optional account and sync data."
+        },
+        {
+          "title": "Device-dependent limits",
+          "body": "Speed and practical batch size depend on your device, browser and available memory. A recent browser is recommended; when a device struggles with a large batch, split the work and verify each exported sequence."
+        },
+        {
+          "title": "Verification before production",
+          "body": "Generated bars are only one part of a usable label. The [testing methodology](/methodology/) explains the separate checks for file order, print layout and reading a physical sample."
+        }
+      ]
+    },
+    {
+      "id": "product-boundaries",
+      "title": "Product boundaries",
+      "body": "The product deliberately stays focused on the batch workflow available on the [barcode tool](/). It does not try to become the system that runs the rest of your business.",
+      "items": [
+        {
+          "title": "No identifier allocation",
+          "body": "The site does not register a GS1 company prefix, sell official retail numbers or turn an internally created value into an allocated product identifier."
+        },
+        {
+          "title": "No stock administration",
+          "body": "It does not maintain inventory balances, purchase orders, product catalogs or warehouse records. Your source spreadsheet remains the place where that business information is managed."
+        },
+        {
+          "title": "No packaging studio",
+          "body": "It does not replace a full packaging-design workflow. The purpose is to produce and check barcode labels from structured rows, not to design every other element of retail packaging."
+        }
+      ]
+    },
+    {
+      "id": "who-runs-it",
+      "title": "Who runs it",
+      "body": "Bulk Barcode Generator is an independent site run by its owner. The owner maintains the tool, reviews reproducible correction reports and updates the published testing method when the product changes.",
+      "items": [
+        {
+          "title": "Independent and unaffiliated",
+          "body": "The site is not affiliated with GS1 or any barcode software, spreadsheet, printer or reading-device brand it names. Those names are used only to explain formats, sources or practical compatibility checks."
+        },
+        {
+          "title": "Request a correction",
+          "body": "Write through the [contact form](/contact/) with the format, browser, original row number, expected result and observed result. A small example with sensitive information removed is enough to begin investigating."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://site.example/#organization",
+        "name": "Bulk Barcode Generator",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "Article",
+        "headline": "About Bulk Barcode Generator",
+        "description": "The site’s purpose, local batch workflow, product boundaries and independent ownership.",
+        "mainEntityOfPage": "https://site.example/about/",
+        "author": {
+          "@id": "https://site.example/#organization"
+        },
+        "publisher": {
+          "@id": "https://site.example/#organization"
+        }
+      }
+    ]
+  }
+}

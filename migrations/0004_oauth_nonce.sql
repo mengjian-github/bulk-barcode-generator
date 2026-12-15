@@ -1,0 +1,1 @@
+-- Nonce is included in the initial OAuth schema.

@@ -1,0 +1,16 @@
+{
+  "name": "Bulk Barcode Generator",
+  "short_name": "Bulk Barcode Generator",
+  "description": "Generate barcodes in bulk from Excel or CSV. Fix invalid rows, preview every label, and download ordered PNG, SVG, ZIP or print-ready PDF files locally.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#e7eef0",
+  "theme_color": "#e7eef0",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

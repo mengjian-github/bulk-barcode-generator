@@ -1,0 +1,319 @@
+{
+  "title": "Bulk Barcode Generator Pricing — Free, Pro & Team",
+  "description": "Bulk Barcode Generator pricing: compare Free, Pro and Team workspaces, monthly or yearly billing, batch limits, presets, templates and cancellation terms.",
+  "h1": "Bulk Barcode Generator pricing",
+  "heroText": "For people turning product or stock lists into labels: begin with the complete free tool, then choose a paid workspace when repeated batches, reusable settings or shared label work become part of the job.",
+  "ctas": [
+    {
+      "label": "Use the free tool",
+      "href": "/",
+      "primary": false
+    },
+    {
+      "label": "Upgrade to Pro",
+      "href": "/pricing/",
+      "primary": true,
+      "action": "checkout",
+      "product": "pro",
+      "provider": "stripe"
+    },
+    {
+      "label": "Upgrade to Pro yearly",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "pro-annual",
+      "provider": "stripe"
+    },
+    {
+      "label": "Choose Team",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "team",
+      "provider": "stripe"
+    },
+    {
+      "label": "Choose Team yearly",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "team-annual",
+      "provider": "stripe"
+    }
+  ],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "Plans",
+      "body": "Monthly billing opens first. The yearly view shows the monthly equivalent, the full annual charge and the saving against twelve monthly payments.",
+      "items": [
+        {
+          "title": "Free — for occasional batches",
+          "body": "$0. Create complete batches in your browser with row checks, full preview and PNG, SVG, ZIP or print-ready PDF downloads. No sign-up; presets stay on this device."
+        },
+        {
+          "title": "Pro — Recommended for recurring solo work",
+          "body": "$5.99/month. Reuse settings instead of rebuilding every batch, sync presets across devices, create custom label templates and move larger exports through the priority queue."
+        },
+        {
+          "title": "Pro",
+          "body": "$4.99/month, billed $59.90 yearly; save 17%. The same Pro workspace for a recurring solo workflow."
+        },
+        {
+          "title": "Team — for shared label work",
+          "body": "$9.99/month. Keep your team’s label settings consistent with shared presets, custom templates, a shared workspace and priority export."
+        },
+        {
+          "title": "Team",
+          "body": "$8.33/month, billed $99.90 yearly; save 17%. The same Team workspace for an ongoing shared workflow."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "Plan comparison",
+      "body": "Compare capacity and collaboration here. The [testing methodology](/methodology/) separately explains why no plan promises identical results on every printer or reading device.",
+      "table": {
+        "caption": "Free, Pro and Team workspace limits",
+        "columns": [
+          "Feature or limit",
+          "Free",
+          "Pro",
+          "Team"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Batches each month",
+              "20",
+              "100",
+              "300"
+            ],
+            "status": "working",
+            "recordKey": "monthly-batch-allowance",
+            "observedAt": "2026-12-14"
+          },
+          {
+            "cells": [
+              "Rows per batch",
+              "100",
+              "1,000",
+              "2,500"
+            ],
+            "status": "working",
+            "recordKey": "rows-per-batch",
+            "observedAt": "2026-12-14"
+          },
+          {
+            "cells": [
+              "Saved presets",
+              "3 on this device",
+              "25 synced",
+              "100 shared"
+            ],
+            "status": "working",
+            "recordKey": "saved-presets",
+            "observedAt": "2026-12-14"
+          },
+          {
+            "cells": [
+              "Custom templates",
+              "0",
+              "10",
+              "50"
+            ],
+            "status": "working",
+            "recordKey": "custom-templates",
+            "observedAt": "2026-12-14"
+          },
+          {
+            "cells": [
+              "Members",
+              "1",
+              "1",
+              "Up to 5"
+            ],
+            "status": "working",
+            "recordKey": "workspace-members",
+            "observedAt": "2026-12-14"
+          },
+          {
+            "cells": [
+              "Cross-device sync",
+              "No",
+              "Yes",
+              "Yes"
+            ],
+            "status": "working",
+            "recordKey": "cross-device-sync",
+            "observedAt": "2026-12-14"
+          },
+          {
+            "cells": [
+              "Shared workspace",
+              "No",
+              "No",
+              "Yes"
+            ],
+            "status": "working",
+            "recordKey": "shared-workspace",
+            "observedAt": "2026-12-14"
+          },
+          {
+            "cells": [
+              "Export queue",
+              "Standard",
+              "Priority",
+              "Priority"
+            ],
+            "status": "working",
+            "recordKey": "export-queue",
+            "observedAt": "2026-12-14"
+          }
+        ],
+        "lastCheckedAt": "2026-12-14"
+      }
+    },
+    {
+      "id": "faq",
+      "title": "Billing questions",
+      "body": "The hosted checkout states any tax before payment."
+    },
+    {
+      "id": "checkout-trust",
+      "title": "Checkout trust",
+      "body": "Secure hosted checkout · No card details stored by this site"
+    }
+  ],
+  "faq": [
+    {
+      "question": "How do monthly and yearly billing differ?",
+      "answer": "Monthly plans renew each month. Yearly plans charge the full year at checkout and renew yearly; paired monthly and yearly plans have the same workspace entitlements. The selected card and checkout identify the period you are buying."
+    },
+    {
+      "question": "How do I cancel a subscription?",
+      "answer": "Cancel anytime in the billing portal — use the “Manage subscription” control on the pricing page, which opens the portal at /api/pay/portal. Paid features remain available until the end of the current paid period. The [terms of service](/terms/) explain subscription changes and account responsibilities."
+    },
+    {
+      "question": "Can Team downgrade to Pro?",
+      "answer": "Yes. Use billing management and review the destination plan’s member, preset and template allowances before confirming. The current subscription status controls when paid entitlements change."
+    },
+    {
+      "question": "What is the refund policy?",
+      "answer": "Eligibility, the request process and timing are set out in the [refund policy](/refund/). To request a review, use the [contact form](/contact/) with your receipt, account email and plan; never include card details."
+    },
+    {
+      "question": "Which payment methods can I use?",
+      "answer": "Checkout supports cards, Apple Pay, Google Pay and Link. A wallet appears when the payment provider and your device support it."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://site.example/pricing/#software",
+        "name": "Bulk Barcode Generator",
+        "url": "https://site.example/pricing/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Any modern web browser",
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Free",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Pro monthly",
+            "price": "5.99",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Pro yearly",
+            "price": "59.90",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Team monthly",
+            "price": "9.99",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Team yearly",
+            "price": "99.90",
+            "priceCurrency": "USD"
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://site.example/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Pricing",
+            "item": "https://site.example/pricing/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://site.example/pricing/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do monthly and yearly billing differ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Monthly plans renew each month. Yearly plans charge the full year at checkout and renew yearly; paired monthly and yearly plans have the same workspace entitlements. The selected card and checkout identify the period you are buying."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I cancel a subscription?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Cancel anytime through self-service billing management. Paid features remain available until the end of the current paid period. The terms of service explain subscription changes and account responsibilities."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can Team downgrade to Pro?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Use billing management and review the destination plan’s member, preset and template allowances before confirming. The current subscription status controls when paid entitlements change."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the refund policy?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Eligibility, the request process and timing are set out in the refund policy. To request a review, use the contact form with your receipt, account email and plan; never include card details."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which payment methods can I use?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Checkout supports cards, Apple Pay, Google Pay and Link. A wallet appears when the payment provider and your device support it."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
