@@ -147,7 +147,7 @@ function synchronizeFaqJsonLd(schema: unknown, entries: PageContent["faq"]) {
 
 function completeJsonLd(
   value: unknown,
-  ctx: { title: string; h1: string; url: string; date: string | null; author: string | null; homeUrl: string; pageType: "AboutPage" | "ContactPage" | "WebPage" | null },
+  ctx: { title: string; h1: string; url: string; date: string | null; author: string | null; homeUrl: string; contactEmail?: string | null; pageType: "AboutPage" | "ContactPage" | "WebPage" | null },
 ): unknown {
   if (Array.isArray(value)) {
     // A HowTo beside the page's own Article describes the same page twice;
@@ -183,6 +183,15 @@ function completeJsonLd(
     if (!node.url) node.url = ctx.homeUrl;
   }
   if (ctx.pageType) retype(["Article", "NewsArticle", "BlogPosting"], ctx.pageType);
+  if (types.includes("Organization") && ctx.contactEmail) {
+    node.email = ctx.contactEmail;
+    node.contactPoint = {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      email: ctx.contactEmail,
+      url: new URL("/contact/", ctx.homeUrl).toString(),
+    };
+  }
   if (types.includes("BreadcrumbList") && Array.isArray(node.itemListElement)) {
     node.itemListElement = node.itemListElement.map((element, index) => {
       if (!element || typeof element !== "object") return element;
@@ -347,6 +356,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
     date: lastChecked,
     author: config.brandName || null,
     homeUrl,
+    contactEmail: config.contactEmail,
     pageType: routePageType(route),
   };
   // One breadcrumb trail per page: the copy's own when it wrote one (it may

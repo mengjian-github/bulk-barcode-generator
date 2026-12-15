@@ -19,7 +19,7 @@
     {
       "id": "message-details",
       "title": "What to include",
-      "body": "Specific details make it possible to reproduce a problem without another round of questions.",
+      "body": "Email [hello@bulk-barcode-generator.net](mailto:hello@bulk-barcode-generator.net) or use the message form. Specific details make it possible to reproduce a problem without another round of questions.",
       "items": [
         {
           "title": "Wrong barcode result",

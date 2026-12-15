@@ -242,6 +242,26 @@ export default {
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const requestUrl = new URL(request.url);
+    // The production Worker's workers.dev address is only an alternate entry
+    // point: send every method, path and query to the owner's canonical host.
+    // This is deliberately gated on production so preview and dev never
+    // redirect, and it runs before API dispatch so no route is handled twice.
+    if (env.SHIPSITE_ENVIRONMENT === "production" && requestUrl.hostname.endsWith(".workers.dev")) {
+      const canonical = new URL(env.NEXT_PUBLIC_SITE_URL);
+      canonical.pathname = requestUrl.pathname;
+      canonical.search = requestUrl.search;
+      canonical.hash = "";
+      return new Response(null, {
+        status: 301,
+        headers: {
+          Location: canonical.toString(),
+          "Cache-Control": "public, max-age=3600",
+          "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "DENY",
+        },
+      });
+    }
     if (requestUrl.pathname.startsWith("/api/")) return await api(request, env, requestUrl);
     // Canonical-host redirect for static public pages only. Custom and API
     // routes answered above; the helper itself refuses everything sensitive

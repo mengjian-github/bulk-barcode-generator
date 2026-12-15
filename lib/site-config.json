@@ -1283,6 +1283,7 @@
   ],
   "ogImage": null,
   "brandLogo": "/brand/logo.svg",
+  "contactEmail": "hello@bulk-barcode-generator.net",
   "footerGroups": [
     {
       "title": "Product",
@@ -1311,6 +1312,10 @@
         {
           "label": "Contact",
           "href": "/contact/"
+        },
+        {
+          "label": "hello@bulk-barcode-generator.net",
+          "href": "mailto:hello@bulk-barcode-generator.net"
         }
       ]
     },
