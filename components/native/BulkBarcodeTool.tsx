@@ -57,6 +57,22 @@ function recordBatch() {
   } catch { /* Local generation still works when storage is unavailable. */ }
 }
 
+async function prepareBatch(rowsText: string, format: Format, caption: string): Promise<PreparedRow[]> {
+  return new Promise((resolve, reject) => {
+    const timeout = window.setTimeout(() => reject(new Error("generation_timeout")), 15000);
+    window.setTimeout(() => {
+      try {
+        const matrix = parseCsvText(rowsText);
+        resolve(prepareRows(matrix, format).map((row) => ({ ...row, caption: row.caption || caption })));
+      } catch (cause) {
+        reject(cause);
+      } finally {
+        window.clearTimeout(timeout);
+      }
+    }, 0);
+  });
+}
+
 export function BulkBarcodeTool({ language = "en" }: { language?: string; strings?: Strings }) {
   const strings = uiStringsFor(language).home;
   const [rowsText, setRowsText] = useState("");
@@ -147,18 +163,23 @@ export function BulkBarcodeTool({ language = "en" }: { language?: string; string
     setError("");
     setExportState("");
     setResult([]);
-    await new Promise((resolve) => window.setTimeout(resolve, 30));
-    setProgress(48);
-    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
-    const matrix = parseCsvText(rowsText);
-    const prepared = prepareRows(matrix, format).map((row) => ({ ...row, caption: row.caption || caption.trim() }));
-    setResult(prepared);
-    setScans({ first: false, middle: false, last: false });
-    setProgress(100);
-    recordBatch();
-    const valid = prepared.filter(rowIsValid).length;
-    setPhase(valid > 0 ? "success" : "error");
-    if (valid === 0) setError(strings.noFiles);
+    try {
+      await new Promise((resolve) => window.setTimeout(resolve, 30));
+      setProgress(48);
+      const prepared = await prepareBatch(rowsText, format, caption.trim());
+      setResult(prepared);
+      setScans({ first: false, middle: false, last: false });
+      setProgress(100);
+      recordBatch();
+      const valid = prepared.filter(rowIsValid).length;
+      setPhase(valid > 0 ? "success" : "error");
+      if (valid === 0) setError(strings.noFiles);
+    } catch {
+      setResult([]);
+      setProgress(0);
+      setError(strings.generationError);
+      setPhase("error");
+    }
   }
 
   async function exportResult() {

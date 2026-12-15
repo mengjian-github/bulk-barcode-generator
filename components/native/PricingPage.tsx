@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import { PageTable, RichText, type NativePageProps } from "./PageParts";
 import { uiStringsFor } from "@/lib/ui-strings";
@@ -8,7 +8,7 @@ import type { PageCta, PageSection } from "@/lib/content";
 
 type PlanItem = NonNullable<PageSection["items"]>[number];
 
-function PlanCard({ plan, cta, annual, recommended }: { plan: PlanItem; cta?: PageCta; annual: boolean; recommended: boolean }) {
+function PlanCard({ plan, cta, recommended }: { plan: PlanItem; cta?: PageCta; annual: boolean; recommended: boolean }) {
   const strings = uiStringsFor("en").pricing;
   const checkout = cta?.action === "checkout" && cta.product;
   const monthlyPrice = plan.body.match(/^\$(\d+(?:\.\d+)?)(?:\/month)?/i)?.[1] ?? "0";
@@ -26,20 +26,35 @@ function PlanCard({ plan, cta, annual, recommended }: { plan: PlanItem; cta?: Pa
 
 export function PricingPage({ content, config, route }: NativePageProps) {
   const [annual, setAnnual] = useState(false);
+  const [notice, setNotice] = useState("");
   const strings = uiStringsFor("en").pricing;
   const [plans, comparison, faq, trust] = content.sections;
   const items = plans.items ?? [];
   const monthly = [items[0], items[1], items[3]].filter(Boolean);
   const yearly = [items[0], items[2], items[4]].filter(Boolean);
-  const ctaFor = (plan: PlanItem, index: number) => {
-    if (index === 0) return content.ctas.find((cta) => cta.action !== "checkout");
-    const annualPlan = annual && plan !== items[0];
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const checkout = params.get("checkout");
+    const billing = params.get("billing");
+    const signIn = params.get("sign_in");
+    const messages: Record<string, string> = {
+      success: "Payment confirmed. Your paid plan is now active; manage or cancel it below.",
+      cancelled: "Checkout was cancelled. No payment was taken; choose a plan whenever you are ready.",
+      payment_not_configured: "Checkout is not connected yet. No payment was taken. The free tool remains available.",
+      checkout_failed: "The payment service could not start checkout. No payment was taken. Please try again or return later.",
+      invalid_plan: "That plan is not available. Choose one of the plans below.",
+      return_failed: "We could not confirm the payment yet. Check Manage subscription before trying again; do not pay twice.",
+      no_subscription: "There is no paid subscription on this account yet. Choose a plan below, or use the free tool.",
+      portal_failed: "The billing portal is temporarily unavailable. Please try again; your plan has not been changed.",
+      not_configured: "Google sign-in is not connected yet. You can still use the free barcode tool.",
+    };
+    setNotice((checkout && messages[checkout]) || (billing && messages[billing]) || (signIn && messages[signIn]) || "");
+  }, []);
+
+  const renderPlans = (list: PlanItem[], yearlyView: boolean) => list.map((plan) => {
     const title = plan.title.toLowerCase();
-    const tier = title.startsWith("team") ? "team" : "pro";
-    return content.ctas.find((cta) => cta.product === `${tier}${annualPlan ? "-annual" : ""}`);
-  };
-  const renderPlans = (list: PlanItem[], yearlyView: boolean) => list.map((plan, index) => {
-    const tier = plan.title.toLowerCase().startsWith("team") ? "team" : plan.title.toLowerCase().startsWith("pro") ? "pro" : "free";
+    const tier = title.startsWith("team") ? "team" : title.startsWith("pro") ? "pro" : "free";
     const cta = tier === "free" ? content.ctas[0] : content.ctas.find((entry) => entry.product === `${tier}${yearlyView ? "-annual" : ""}`);
     return <PlanCard key={`${plan.title}-${yearlyView}`} plan={plan} cta={cta} annual={yearlyView} recommended={tier === "pro"} />;
   });
@@ -47,6 +62,7 @@ export function PricingPage({ content, config, route }: NativePageProps) {
     <main id="main-content" className="inner-page pricing-page">
       <header className="inner-hero pricing-hero"><div className="site-container"><h1>{content.h1}</h1><RichText text={content.heroText} />
         <div className="billing-toggle" role="group" aria-label="Billing period"><button type="button" aria-pressed={!annual} onClick={() => setAnnual(false)}>{strings.monthly}</button><button type="button" aria-pressed={annual} onClick={() => setAnnual(true)}>{strings.yearly}</button></div>
+        {notice ? <p role="status" className="checkout-notice">{notice} <a href="/#tool">Use the free tool</a></p> : null}
       </div></header>
       <section id={plans.id} className="pricing-plans"><div className="site-container"><h2 className="sr-only">{plans.title}</h2><RichText className="pricing-intro" text={plans.body} />
         <div className="pricing-grid" data-billing="month" hidden={annual}>{renderPlans(monthly, false)}</div>

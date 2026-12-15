@@ -12,8 +12,8 @@ export async function bodyOf(request) { try { return await request.json(); } cat
 export function cookiesOf(request) {
   return Object.fromEntries((request.headers.get("cookie") || "").split(";").map((part) => part.trim()).filter(Boolean).map((part) => { const at = part.indexOf("="); return [decodeURIComponent(part.slice(0, at)), decodeURIComponent(part.slice(at + 1))]; }));
 }
-export function cookie(name, value, { maxAge = 2592000, secure = true } = {}) {
-  return `${name}=${encodeURIComponent(value)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure ? "; Secure" : ""}`;
+export function cookie(name, value, { maxAge = 2592000, secure = true, httpOnly = true } = {}) {
+  return `${name}=${encodeURIComponent(value)}; Path=/; ${httpOnly ? "HttpOnly; " : ""}SameSite=Lax; Max-Age=${maxAge}${secure ? "; Secure" : ""}`;
 }
 export async function currentUser(request, env) {
   const token = cookiesOf(request).shipsite_session;
