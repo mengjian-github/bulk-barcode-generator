@@ -17,78 +17,97 @@
   ],
   "sections": [
     {
-      "id": "how-it-works",
-      "title": "How it works",
       "body": "Bring the list you already maintain. Each stage keeps the connection between a source row, its validation result and its finished barcode visible.",
+      "id": "how-it-works",
       "steps": [
         {
-          "title": "Add the list",
-          "body": "Paste Excel data or use CSV import with one barcode value per row. Add a second column when a product name or other display text should appear beside the bars."
+          "body": "Paste Excel data or use CSV import with one barcode value per row. Add a second column when a product name or other display text should appear beside the bars.",
+          "title": "Add the list"
         },
         {
-          "title": "Check every row",
-          "body": "Row validation identifies the original line number, the failed rule and what can still proceed. Correct invalid rows without losing the valid work around them."
+          "body": "Row validation identifies the original line number, the failed rule and what can still proceed. Correct invalid rows without losing the valid work around them.",
+          "title": "Check every row"
         },
         {
-          "title": "Review the batch",
-          "body": "Compare each barcode, its display text and its original row number with the spreadsheet. This makes omissions, unintended duplicates and sequence changes visible before export."
+          "body": "Compare each barcode, its display text and its original row number with the spreadsheet. This makes omissions, unintended duplicates and sequence changes visible before export.",
+          "title": "Review the batch"
         },
         {
-          "title": "Generate the results",
-          "body": "Generate creates a result for every valid input while retaining the source sequence. Confirm the valid-row count and order before choosing the files you need."
+          "body": "Generate creates a result for every valid input while retaining the source sequence. Confirm the valid-row count and order before choosing the files you need.",
+          "title": "Generate the results"
         }
-      ]
+      ],
+      "title": "How it works"
     },
     {
-      "id": "formats-and-limits",
-      "title": "Formats and limits",
-      "body": "Choose the identifier rules your workflow already uses. The free allowance covers complete batches, including checking and export, rather than a demonstration result.",
+      "body": "Yes. Copy two columns straight from Excel: the first contains one barcode value per row and the optional second contains the label text. Choose Code 128 for internal stock codes, review any flagged rows, then export the valid barcodes in their original order. No spreadsheet is uploaded to generate the batch.",
+      "id": "excel-worked-example",
       "items": [
         {
-          "title": "Code 128 for internal identifiers",
-          "body": "Use Code 128 for internal SKUs, serial numbers and logistics identifiers. The tool checks the supplied characters before drawing the bars; it does not convert an internal identifier into a registered retail number."
+          "body": "For this example, the spreadsheet rows are `SKU-0001` with `Blue bottle`, `SKU-0002` with `Green bottle`, and `SKU-0003` with `Replacement cap`. Format the value column as text in Excel before copying so the identifiers stay unchanged.",
+          "title": "1. Copy the spreadsheet rows"
         },
         {
-          "title": "EAN-13 and UPC-A for retail numbers",
-          "body": "EAN-13 contains 12 data digits and one check digit. [GS1 India’s guide](https://www.gs1india.org/blog/ean-13-the-barcode-number) explains company prefixes and GS1 registration; this tool validates the number you supply but does not allocate or register it."
+          "body": "Select Code 128 and generate. The expected batch has three barcodes labelled Blue bottle, Green bottle and Replacement cap, in that order. If a row is rejected, its original line number and failed rule remain visible while the other valid rows can proceed.",
+          "title": "2. Check the batch against Excel"
         },
         {
-          "title": "CSV structure that survives import",
-          "body": "CSV import follows common conventions: one record per line, consistent fields, and double quotes around values containing commas or line breaks. See [RFC 4180](https://www.rfc-editor.org/rfc/rfc4180), the common CSV format reference."
-        },
-        {
-          "title": "Free batch allowance",
-          "body": "Free includes 100 rows per batch, 20 batches per month and 3 presets stored on this device. For larger recurring batches or shared settings, [compare workspace plans](/pricing/)."
+          "body": "Download a ZIP of PNG images for the three separate labels, SVG or PNG for individual artwork, or a print-ready PDF for label sheets. Compare the first and last captions with the spreadsheet, then print and scan a sample at 100% scale before a full print run.",
+          "title": "3. Export and verify the labels"
         }
-      ]
+      ],
+      "title": "Excel to bulk barcodes: a worked example"
     },
     {
-      "id": "printing-and-export",
-      "title": "Printing and export",
+      "body": "Choose the identifier rules your workflow already uses. The free allowance covers complete batches, including checking and export, rather than a demonstration result.",
+      "id": "formats-and-limits",
+      "items": [
+        {
+          "body": "Use Code 128 for internal SKUs, serial numbers and logistics identifiers. The tool checks the supplied characters before drawing the bars; it does not convert an internal identifier into a registered retail number.",
+          "title": "Code 128 for internal identifiers"
+        },
+        {
+          "body": "EAN-13 contains 12 data digits and one check digit. [GS1 India’s guide](https://www.gs1india.org/blog/ean-13-the-barcode-number) explains company prefixes and GS1 registration; this tool validates the number you supply but does not allocate or register it.",
+          "title": "EAN-13 and UPC-A for retail numbers"
+        },
+        {
+          "body": "CSV import follows common conventions: one record per line, consistent fields, and double quotes around values containing commas or line breaks. See [RFC 4180](https://www.rfc-editor.org/rfc/rfc4180), the common CSV format reference.",
+          "title": "CSV structure that survives import"
+        },
+        {
+          "body": "Free includes 100 rows per batch, 20 batches per month and 3 presets stored on this device. For larger recurring batches or shared settings, [compare workspace plans](/pricing/).",
+          "title": "Free batch allowance"
+        }
+      ],
+      "title": "Formats and limits"
+    },
+    {
       "body": "Choose images for handoff or a PDF for label sheets, then verify a physical sample before the full run. A finished file is not proof that every printer or reading device will produce the same result.",
+      "id": "printing-and-export",
       "steps": [
         {
-          "title": "Choose the output",
-          "body": "Download PNG for individual raster images, SVG images for scalable artwork, or a ZIP download for the whole image set. The print-ready PDF places labels in the same file order as the valid input."
+          "body": "Download PNG for individual raster images, SVG images for scalable artwork, or a ZIP download for the whole image set. The print-ready PDF places labels in the same file order as the valid input.",
+          "title": "Choose the output"
         },
         {
-          "title": "Check the print preview",
-          "body": "Use print preview to compare page count, label positions and captions with your source list. Check the first and last original row numbers before committing a stack of label sheets."
+          "body": "Use print preview to compare page count, label positions and captions with your source list. Check the first and last original row numbers before committing a stack of label sheets.",
+          "title": "Check the print preview"
         },
         {
-          "title": "Print at actual size",
-          "body": "Print a small sample at 100% scale on the intended paper. Keep the quiet zone, the clear space around the bars, intact; cropping, stretching or fit-to-page scaling can change the printed result."
+          "body": "Print a small sample at 100% scale on the intended paper. Keep the quiet zone, the clear space around the bars, intact; cropping, stretching or fit-to-page scaling can change the printed result.",
+          "title": "Print at actual size"
         },
         {
-          "title": "Scan before scaling up",
-          "body": "Run a scan test on first, middle and last labels with the reading device used in your workflow. Record paper, printer, scale and device conditions using the [print and scan testing method](/methodology/)."
+          "body": "Run a scan test on first, middle and last labels with the reading device used in your workflow. Record paper, printer, scale and device conditions using the [print and scan testing method](/methodology/).",
+          "title": "Scan before scaling up"
         }
-      ]
+      ],
+      "title": "Printing and export"
     },
     {
+      "body": "[Generate my barcodes](/) from the list you have ready.",
       "id": "back-to-tool",
-      "title": "Generate your batch",
-      "body": "[Generate my barcodes](/) from the list you have ready."
+      "title": "Generate your batch"
     }
   ],
   "faq": [
