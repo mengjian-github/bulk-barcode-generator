@@ -1,0 +1,91 @@
+{
+  "title": "Refund Policy | Bulk Barcode Generator",
+  "description": "Read how to cancel a paid plan, request a refund review, report an incorrect charge and find out how approved refunds are returned.",
+  "h1": "Refund Policy",
+  "heroText": "This policy explains how cancellation and refund requests work for paid Bulk Barcode Generator plans. Effective 14 December 2026.",
+  "ctas": [
+    {
+      "label": "Request a refund review",
+      "href": "/contact/#message-form",
+      "primary": true
+    },
+    {
+      "label": "Review the terms",
+      "href": "/terms/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "cancel-and-request",
+      "title": "Cancel and request a review",
+      "body": "Cancel a renewing plan before its next billing date to stop future charges. Cancellation preserves paid access until the end of the current paid period; it does not automatically reverse a completed charge.",
+      "items": [
+        {
+          "title": "Request a review",
+          "body": "Send the [refund request form](/contact/) with the account identifier, plan, purchase or renewal date, receipt reference and reason. Never include a full card number."
+        },
+        {
+          "title": "Duplicate or incorrect charge",
+          "body": "Identify both transactions or explain the amount you expected. The owner can investigate records available through the payment provider."
+        },
+        {
+          "title": "Service not delivered",
+          "body": "Describe the paid capability that failed, when it happened and any error shown. Include enough detail for the owner to reproduce or verify the problem."
+        }
+      ]
+    },
+    {
+      "id": "decisions-and-returns",
+      "title": "Decisions and returns",
+      "body": "Refunds are reviewed case by case rather than guaranteed for every purchase. Approved amounts are returned to the original payment method; the provider controls when the credit appears.",
+      "items": [
+        {
+          "title": "Partial use",
+          "body": "Using part of an allowance does not automatically qualify or disqualify a request. The review considers the circumstances, delivered service and applicable consumer rights."
+        },
+        {
+          "title": "During the review",
+          "body": "Keep the confirmation of your request. If more information is needed, the owner will ask through the return details supplied with the message."
+        },
+        {
+          "title": "Statutory rights",
+          "body": "Nothing here removes cancellation, refund or other rights that applicable law makes mandatory."
+        }
+      ]
+    },
+    {
+      "id": "related-policies",
+      "title": "Related policies",
+      "body": "Current plan names, billing periods and allowances are listed on the [pricing page](/pricing/). Account and payment handling are described in the [privacy policy](/privacy/), and service rules appear in the [terms of service](/terms/)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://site.example/#organization",
+        "name": "Bulk Barcode Generator",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "Article",
+        "@id": "https://site.example/refund/#article",
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://site.example/refund/"
+        },
+        "headline": "Refund Policy",
+        "author": {
+          "@id": "https://site.example/#organization"
+        },
+        "publisher": {
+          "@id": "https://site.example/#organization"
+        },
+        "datePublished": "2026-12-14",
+        "dateModified": "2026-12-14"
+      }
+    ]
+  }
+}

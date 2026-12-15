@@ -1,0 +1,13 @@
+{
+  "available": [
+    "/images/entities/monthly-batch-allowance.svg",
+    "/images/entities/rows-per-batch.svg",
+    "/images/entities/saved-presets.svg",
+    "/images/entities/custom-templates.svg",
+    "/images/entities/workspace-members.svg",
+    "/images/entities/cross-device-sync.svg",
+    "/images/entities/shared-workspace.svg",
+    "/images/entities/export-queue.svg"
+  ],
+  "missing": []
+}
