@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { fill, uiStringsFor, type UiStrings } from "@/lib/ui-strings";
-import { prepareRows, parseCsvText, rowIsValid, type BarcodeFormat, type PreparedRow } from "@/lib/barcodes";
+import { prepareRows, parseCsvText, parseSpreadsheet, rowsAsCsv, rowIsValid, type BarcodeFormat, type PreparedRow } from "@/lib/barcodes";
 import { makeBarcodeSvg, type LabelOptions } from "@/lib/barcode-exports";
 
 type Format = BarcodeFormat;
@@ -15,21 +15,6 @@ type Strings = UiStrings["home"];
 type Options = { format: Format; height: number; moduleWidth: number; showText: boolean; caption: string };
 function labelOptions(row: PreparedRow, options: Options): LabelOptions & { row: number } {
   return { format: options.format, value: row.value, height: options.height, moduleWidth: options.moduleWidth, showText: options.showText, caption: row.caption || options.caption, row: row.originalRow };
-}
-
-async function readSpreadsheet(file: File): Promise<string> {
-  const extension = file.name.toLowerCase().split(".").pop();
-  if (extension === "xlsx" || extension === "xls") {
-    const XLSX = await import("xlsx");
-    const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" });
-    const firstSheet = workbook.SheetNames[0];
-    if (!firstSheet) throw new Error("empty workbook");
-    return XLSX.utils.sheet_to_csv(workbook.Sheets[firstSheet]);
-  }
-  const Papa = (await import("papaparse")).default;
-  const parsed = Papa.parse<string[]>(await file.text(), { skipEmptyLines: true });
-  if (parsed.errors.length && !parsed.data.length) throw new Error("invalid csv");
-  return parsed.data.map((row) => row.map((cell) => String(cell ?? "")).join(",")).join("\n");
 }
 
 function download(blob: Blob, filename: string) {
@@ -127,7 +112,7 @@ export function BulkBarcodeTool({ language = "en" }: { language?: string; string
     setError("");
     setPhase("idle");
     try {
-      const text = await readSpreadsheet(file);
+      const text = rowsAsCsv(await parseSpreadsheet(file));
       setRowsText(text);
       setFileName(file.name);
       setResult([]);
@@ -164,14 +149,13 @@ export function BulkBarcodeTool({ language = "en" }: { language?: string; string
     setExportState("");
     setResult([]);
     try {
-      await new Promise((resolve) => window.setTimeout(resolve, 30));
       setProgress(48);
       const prepared = await prepareBatch(rowsText, format, caption.trim());
       setResult(prepared);
       setScans({ first: false, middle: false, last: false });
       setProgress(100);
-      recordBatch();
       const valid = prepared.filter(rowIsValid).length;
+      if (valid > 0) recordBatch();
       setPhase(valid > 0 ? "success" : "error");
       if (valid === 0) setError(strings.noFiles);
     } catch {
