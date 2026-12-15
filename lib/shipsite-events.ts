@@ -44,6 +44,7 @@ export function allowMeasurement(allowed = true): void {
   const w = win();
   if (!w || measurementMode !== "session" || w.__shipsiteConsent === allowed) return;
   w.__shipsiteConsent = allowed;
+  delete w.__shipsitePricingVisible;
   pending.clear();
   last.clear();
   ownReports.length = 0;
@@ -280,7 +281,14 @@ export function pageView(): void {
   // navigation happens during the usual own-helper detection delay.
   if (measurementMode === "session") track("page_view", props, { kit: true });
   else trackSeen("page_view", props);
-  if (/^\/(?:pricing|plans)\/?$/.test(w.location.pathname) && w.document.querySelector?.("[data-shipsite-checkout], [data-shipsite-cta]")) {
-    trackSeen("price_view", { where: "pricing", moment: "page" });
+  delete w.__shipsitePricingVisible;
+  const path = w.location.pathname;
+  if (/^\/(?:pricing|plans)\/?$/.test(path) && mayReport()) {
+    w.__shipsitePricingVisible = () => {
+      if (w.location.pathname !== path || !mayReport()) return;
+      delete w.__shipsitePricingVisible;
+      trackSeen("price_view", { where: "pricing", moment: "page" });
+    };
+    w.__shipsiteFunnel?.refresh?.();
   }
 }
