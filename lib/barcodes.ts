@@ -1,5 +1,4 @@
 import Papa from "papaparse";
-import * as XLSX from "xlsx";
 
 export type BarcodeFormat = "code128" | "ean13" | "upca";
 export type PreparedRow = {
@@ -55,11 +54,8 @@ export async function parseSpreadsheet(file: File): Promise<string[][]> {
   const extension = file.name.toLowerCase().split(".").pop();
   if (!extension || !["csv", "xls", "xlsx"].includes(extension)) throw new Error("Choose a CSV, XLS or XLSX file.");
   if (file.size > 5 * 1024 * 1024) throw new Error("Spreadsheet files must be 5 MB or smaller.");
-  if (extension === "csv") {
-    const parsed = Papa.parse<string[]>(await file.text(), { skipEmptyLines: "greedy" });
-    if (parsed.errors.length) throw new Error(parsed.errors[0].message);
-    return parsed.data;
-  }
+  if (extension === "csv") return parseCsvText(await file.text());
+  const XLSX = await import("xlsx");
   const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" });
   const first = workbook.SheetNames[0];
   if (!first) throw new Error("The workbook has no worksheets.");
@@ -69,7 +65,17 @@ export async function parseSpreadsheet(file: File): Promise<string[][]> {
 export const rowIsValid = (row: PreparedRow) => row.valid;
 
 export function parseCsvText(text: string): string[][] {
-  const parsed = Papa.parse<string[]>(text, { skipEmptyLines: "greedy" });
-  if (parsed.errors.length) throw new Error(parsed.errors[0].message);
+  // A list with one value per line has no delimiter to detect. Specify
+  // CSV for that case and keep quoted fields and malformed-quote errors.
+  const parsed = Papa.parse<string[]>(text, {
+    delimiter: /[,\t;|]/.test(text) ? "" : ",",
+    skipEmptyLines: "greedy",
+  });
+  const error = parsed.errors.find(issue => issue.code !== "UndetectableDelimiter");
+  if (error) throw new Error(error.message);
   return parsed.data;
+}
+
+export function rowsAsCsv(rows: string[][]): string {
+  return Papa.unparse(rows, { newline: "\n", quotes: true });
 }
