@@ -1337,9 +1337,14 @@
     }
   ],
   "footerNote": "Bulk Barcode Generator is an independent site run by its owner. It is not affiliated with GS1 or any spreadsheet, printer or reading-device brand; verify a printed sample with your own equipment before a production run.",
+  "attribution": false,
   "analyticsTags": {
     "ga4": "G-81RKJE413P",
     "clarity": "zsxz0i1pdv",
-    "gtm": "GTM-T4MJHJXR"
+    "gtm": "GTM-T4MJHJXR",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "bulk-barcode-generator.net"
+    }
   }
 }

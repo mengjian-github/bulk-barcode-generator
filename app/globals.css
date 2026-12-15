@@ -360,6 +360,7 @@ main#main-content { color:var(--ink); font-size:17px; line-height:1.62 }
 .home-tool .options-grid > *,.home-tool .options-grid :is(input,select) { min-width:0; max-width:100% }
 .home-tool .preset-item,.home-tool .preset-field,.home-tool .preset-list { display:flex; flex-wrap:wrap; align-items:center; gap:10px; overflow-wrap:anywhere }
 .home-tool .preset-list { grid-column:1/-1 }
+.home-lede .rich-text { margin-inline:auto }
 .home-lede { text-align:center; margin:26px auto 0; color:#3f595a; font-size:16px; line-height:1.65; max-width:84ch; text-wrap:pretty }
 /* Local results are bounded independently from the full resolution print assets. */
 .home-tool .batch-result { grid-template-columns:minmax(0,1fr); padding:24px 0 0; gap:20px; border-top:1px solid #c5d7d4; border-radius:0; scroll-margin-top:18px; overflow-wrap:anywhere }
