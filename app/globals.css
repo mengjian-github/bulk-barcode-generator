@@ -200,6 +200,10 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 .plan-card.recommended li::marker { color: var(--yellow); }
 .plan-card .plan-action { width: 100%; margin-top: auto; text-align: center; }
 .plan-card.recommended .button-secondary { border-color: var(--yellow); background: var(--yellow); color: var(--ink); }
+.pricing-card .plan-trust-line { margin: 0; font-size: 14px; line-height: 1.55; color: #3a5656; }
+.pricing-card--recommended .plan-trust-line { color: #115a55; }
+#main-content .plan-trust-line .text-link { display: inline-flex; min-height: 24px; align-items: center; font-size: 14px; }
+@media (max-width: 420px) { .pricing-card .plan-trust-line { padding: 0 2px; } }
 .pricing-disclaimer { margin: 0; color: var(--muted); font-size: 14px; }
 .comparison-table { width: 100%; border-collapse: collapse; background: var(--white); }
 .comparison-table th, .comparison-table td { padding: 15px 18px; text-align: left; border-bottom: 1px solid var(--teal-mid); }

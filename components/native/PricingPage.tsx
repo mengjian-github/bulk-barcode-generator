@@ -21,7 +21,7 @@ function PlanCard({ plan, cta, recommended }: { plan: PlanItem; cta?: PageCta; a
     <p className="plan-price"><span>${monthlyPrice}</span>{monthlyPrice !== "0" ? <small>{strings.perMonth}</small> : null}</p>
     <p className="plan-billing">{annualCharge ? <>{strings.billedYearly.replace("{amount}", annualCharge)}{saving ? <> · {strings.save}</> : null}</> : monthlyPrice === "0" ? strings.noCharge : plan.cadence || "Billed monthly"}</p>
     <p className="plan-description">{use ? <strong>{use.replace(/^Recommended /, "").replace(/^for /,"For ")}</strong> : null}{detail}</p>
-    {checkout ? <a className={`button ${recommended ? "button-primary" : "button-secondary"}`} href={`/api/pay/checkout?plan=${cta.product}`} data-shipsite-checkout data-product={cta.product} data-shipsite-cta data-shipsite-moment="page" data-shipsite-offer={cta.product}>{cta.label}</a> : <a className="button button-secondary" href="/#tool">{cta?.label ?? "Use the free tool"}</a>}
+    {checkout ? <><a className={`button ${recommended ? "button-primary" : "button-secondary"}`} href={`/api/pay/checkout?plan=${cta.product}`} data-shipsite-checkout data-product={cta.product} data-shipsite-cta data-shipsite-moment="page" data-shipsite-offer={cta.product}>{cta.label}</a><p className="plan-trust-line">Cancel anytime in the billing portal. Read the <a className="text-link" href="/refund/">refund policy</a>.</p></> : <a className="button button-secondary" href="/#tool">{cta?.label ?? "Use the free tool"}</a>}
   </article>;
 }
 
