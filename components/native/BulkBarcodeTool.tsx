@@ -28,17 +28,32 @@ function download(blob: Blob, filename: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function usageThisMonth(): number {
-  try {
-    const key = new Date().toISOString().slice(0, 7);
-    const stored = JSON.parse(localStorage.getItem("bbg-usage") ?? "{}") as { month?: string; count?: number };
-    return stored.month === key ? Number(stored.count) || 0 : 0;
-  } catch { return 0; }
+type UsageRecord = { month?: string; count?: number; last?: string };
+
+function batchFingerprint(rowsText: string, format: Format, caption: string): string {
+  const source = `${format}\u0000${caption}\u0000${rowsText}`;
+  let hash = 5381;
+  for (let i = 0; i < source.length; i += 1) hash = ((hash * 33) ^ source.charCodeAt(i)) >>> 0;
+  return hash.toString(36);
 }
 
-function recordBatch() {
+function readUsage(): UsageRecord {
   try {
-    localStorage.setItem("bbg-usage", JSON.stringify({ month: new Date().toISOString().slice(0, 7), count: usageThisMonth() + 1 }));
+    const key = new Date().toISOString().slice(0, 7);
+    const stored = JSON.parse(localStorage.getItem("bbg-usage") ?? "{}") as UsageRecord;
+    return stored.month === key ? stored : {};
+  } catch { return {}; }
+}
+
+function usageThisMonth(): number {
+  return Number(readUsage().count) || 0;
+}
+
+// Regenerating the same unchanged batch is free: only a new batch counts against
+// the 20-batches-per-month allowance.
+function recordBatch(fingerprint: string) {
+  try {
+    localStorage.setItem("bbg-usage", JSON.stringify({ month: new Date().toISOString().slice(0, 7), count: usageThisMonth() + 1, last: fingerprint }));
   } catch { /* Local generation still works when storage is unavailable. */ }
 }
 
@@ -137,7 +152,8 @@ export function BulkBarcodeTool({ language = "en" }: { language?: string; string
       setResult([]);
       return;
     }
-    if (usageThisMonth() >= 20) {
+    const fingerprint = batchFingerprint(rowsText, format, caption.trim());
+    if (usageThisMonth() >= 20 && readUsage().last !== fingerprint) {
       setError(strings.monthLimit);
       setPhase("error");
       setResult([]);
@@ -155,7 +171,7 @@ export function BulkBarcodeTool({ language = "en" }: { language?: string; string
       setScans({ first: false, middle: false, last: false });
       setProgress(100);
       const valid = prepared.filter(rowIsValid).length;
-      if (valid > 0) recordBatch();
+      if (valid > 0 && readUsage().last !== fingerprint) recordBatch(fingerprint);
       setPhase(valid > 0 ? "success" : "error");
       if (valid === 0) setError(strings.noFiles);
     } catch {
