@@ -204,6 +204,13 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 .pricing-card--recommended .plan-trust-line { color: #115a55; }
 #main-content .plan-trust-line .text-link { display: inline-flex; min-height: 24px; align-items: center; font-size: 14px; }
 @media (max-width: 420px) { .pricing-card .plan-trust-line { padding: 0 2px; } }
+.limit-wall { display: grid; gap: 10px; margin: 18px 0 0; padding: 20px; border-radius: 12px; background: var(--yellow); }
+.limit-wall h3 { margin: 0; font-size: 20px; color: var(--ink); }
+.limit-wall p { margin: 0; color: #3a5656; font-size: 15px; line-height: 1.55; }
+.limit-wall-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 4px; }
+.limit-wall-cta { min-width: 240px; }
+.limit-wall-note { color: #3a5656; font-size: 14px; }
+.limit-wall .plan-trust-line { margin: 0; font-size: 14px; color: #3a5656; }
 .pricing-disclaimer { margin: 0; color: var(--muted); font-size: 14px; }
 .comparison-table { width: 100%; border-collapse: collapse; background: var(--white); }
 .comparison-table th, .comparison-table td { padding: 15px 18px; text-align: left; border-bottom: 1px solid var(--teal-mid); }

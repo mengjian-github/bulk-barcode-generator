@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { fill, uiStringsFor, type UiStrings } from "@/lib/ui-strings";
 import { prepareRows, parseCsvText, parseSpreadsheet, rowsAsCsv, rowIsValid, type BarcodeFormat, type PreparedRow } from "@/lib/barcodes";
 import { makeBarcodeSvg, type LabelOptions } from "@/lib/barcode-exports";
+import { track } from "@/lib/shipsite-events";
 
 type Format = BarcodeFormat;
 type ExportFormat = "zip" | "svg" | "png" | "pdf";
@@ -90,6 +91,7 @@ export function BulkBarcodeTool({ language = "en" }: { language?: string; string
   const [exportRow, setExportRow] = useState(0);
   const revision = useRef(0);
   const [error, setError] = useState("");
+  const [limitWall, setLimitWall] = useState(false);
   const [exportState, setExportState] = useState("");
   const [exporting, setExporting] = useState(false);
   const [presetName, setPresetName] = useState("");
@@ -196,6 +198,8 @@ export function BulkBarcodeTool({ language = "en" }: { language?: string; string
     const fingerprint = batchFingerprint(rowsText, format, caption.trim());
     if (usageThisMonth() >= 20 && readUsage().last !== fingerprint) {
       setError(strings.monthLimit);
+      setLimitWall(true);
+      void track("limit_reached", { where: "tool", reason: "limit" });
       setPhase("error");
       setResult([]);
       return;
@@ -212,6 +216,7 @@ export function BulkBarcodeTool({ language = "en" }: { language?: string; string
       setResult(prepared);
       setScans({ first: false, middle: false, last: false });
       setProgress(100);
+      setLimitWall(false);
       const valid = prepared.filter(rowIsValid).length;
       if (valid > 0 && readUsage().last !== fingerprint) recordBatch(fingerprint);
       setPhase(valid > 0 ? "success" : "error");
@@ -326,6 +331,15 @@ export function BulkBarcodeTool({ language = "en" }: { language?: string; string
       <button className="generate-button" type="button" aria-disabled={!sourceCount || phase === "working" || exporting} aria-busy={phase === "working"} disabled={phase === "working" || exporting} onClick={() => void generate()} data-jtbd-action="barcode.generate">{primaryLabel}</button>
       {phase === "working" ? <div className="working-state"><p>{strings.working}</p><div className="progress-track" role="progressbar" aria-label={strings.progressLabel} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><span style={{ width: `${progress}%` }} /></div></div> : null}
       {error && !(result.length && error === strings.noFiles) ? <p className="tool-error" role="alert">{error}</p> : null}
+      {limitWall ? <div className="limit-wall" data-shipsite-paywall data-shipsite-moment="limit" data-shipsite-offer="pro" role="region" aria-label={strings.limitWallTitle}>
+        <h3>{strings.limitWallTitle}</h3>
+        <p>{strings.limitWallLead}</p>
+        <div className="limit-wall-actions">
+          <a className="button button-primary limit-wall-cta" href="/api/pay/checkout?plan=pro" data-shipsite-checkout data-product="pro" data-shipsite-cta data-shipsite-moment="limit" data-shipsite-offer="pro">{strings.limitWallProCta}</a>
+          <span className="limit-wall-note">{strings.limitWallTeamNote}</span>
+        </div>
+        <p className="plan-trust-line">Cancel anytime in the billing portal. Read the <a className="text-link" href="/refund/">refund policy</a>.</p>
+      </div> : null}
       {result.length ? <div ref={resultRef} className="batch-result" data-state={validRows.length ? "success" : "error"} data-tool-output={summary} data-error-report={JSON.stringify(invalidRows.map((row) => ({ row: row.originalRow, value: row.value, reason: row.errors.join(" ") }))) } role="region" aria-label={strings.previewTitle} aria-live="polite">
         <div><h2>{strings.previewTitle}</h2><p className="result-summary-text">{summary}</p></div>
         <dl className="result-summary"><div><dt>{strings.validStatus}</dt><dd>{validRows.length}</dd></div><div><dt>{strings.invalidStatus}</dt><dd>{invalidRows.length}</dd></div></dl>

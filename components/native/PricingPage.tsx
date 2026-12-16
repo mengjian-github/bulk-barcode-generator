@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
+import { ResultsCounter } from "@/components/ResultsCounter";
 import { PageTable, RichText, type NativePageProps } from "./PageParts";
 import { uiStringsFor } from "@/lib/ui-strings";
 import type { PageCta, PageSection } from "@/lib/content";
@@ -21,7 +22,7 @@ function PlanCard({ plan, cta, recommended }: { plan: PlanItem; cta?: PageCta; a
     <p className="plan-price"><span>${monthlyPrice}</span>{monthlyPrice !== "0" ? <small>{strings.perMonth}</small> : null}</p>
     <p className="plan-billing">{annualCharge ? <>{strings.billedYearly.replace("{amount}", annualCharge)}{saving ? <> · {strings.save}</> : null}</> : monthlyPrice === "0" ? strings.noCharge : plan.cadence || "Billed monthly"}</p>
     <p className="plan-description">{use ? <strong>{use.replace(/^Recommended /, "").replace(/^for /,"For ")}</strong> : null}{detail}</p>
-    {checkout ? <><a className={`button ${recommended ? "button-primary" : "button-secondary"}`} href={`/api/pay/checkout?plan=${cta.product}`} data-shipsite-checkout data-product={cta.product} data-shipsite-cta data-shipsite-moment="page" data-shipsite-offer={cta.product}>{cta.label}</a><p className="plan-trust-line">Cancel anytime in the billing portal. Read the <a className="text-link" href="/refund/">refund policy</a>.</p></> : <a className="button button-secondary" href="/#tool">{cta?.label ?? "Use the free tool"}</a>}
+    {checkout ? <><a className="button button-primary" style={{ width: "100%" }} href={`/api/pay/checkout?plan=${cta.product}`} data-shipsite-checkout data-product={cta.product} data-shipsite-cta data-shipsite-moment="page" data-shipsite-offer={cta.product}>{cta.label}</a><p className="plan-trust-line">Cancel anytime in the billing portal. Read the <a className="text-link" href="/refund/">refund policy</a>.</p></> : <a className="button button-secondary" href="/#tool">{cta?.label ?? "Use the free tool"}</a>}
   </article>;
 }
 
@@ -61,7 +62,7 @@ export function PricingPage({ content, config, route }: NativePageProps) {
   });
   return <><SiteHeader config={config} route={route.path} />
     <main id="main-content" className="inner-page pricing-page">
-      <header className="inner-hero pricing-hero"><div className="site-container"><h1>{content.h1}</h1><RichText text="Start free. Choose Pro for larger batches or Team for shared work." />
+      <header className="inner-hero pricing-hero"><div className="site-container"><h1>{content.h1}</h1><RichText text="Start free. Choose Pro for larger batches or Team for shared work." /><ResultsCounter />
         <div className="billing-toggle" role="group" aria-label="Billing period"><button type="button" aria-pressed={!annual} onClick={() => setAnnual(false)}>{strings.monthly}</button><button type="button" aria-pressed={annual} onClick={() => setAnnual(true)}>{strings.yearly}</button></div>
         {notice ? <p role="status" className="checkout-notice">{notice} <a href="/#tool">Use the free tool</a></p> : null}
       </div></header>
