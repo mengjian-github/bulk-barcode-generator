@@ -48,8 +48,8 @@ async function stripe(env, path, body = null, method = "POST") {
 }
 async function record(env, name, amountUsd, tier, eventId) {
   const props = JSON.stringify({ amount_usd: amountUsd, tier, provider_event_id: eventId });
-  await env.DB.prepare("INSERT INTO shipsite_events(id,name,path,props,props_json,occurred_at,created_at) VALUES(?,?,?,?,?,?,?)")
-    .bind(uid("event"), name, "/api/pay/webhook", props, props, now(), now()).run();
+  await env.DB.prepare("INSERT INTO shipsite_events(id,name,path,props,occurred_at) VALUES(?,?,?,?,?)")
+    .bind(uid("event"), name, "/api/pay/webhook", props, now()).run();
 }
 async function grant(env, { userSub, tier, status = "active", customer = null, subscription = null, periodStart = null, periodEnd = null, cancelAtPeriodEnd = 0, canceledAt = null }) {
   if (!userSub || !subscription) throw new Error("The paid checkout has no account or subscription reference.");
