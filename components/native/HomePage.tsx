@@ -2,6 +2,7 @@ import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import { uiStringsFor } from "@/lib/ui-strings";
 import type { PageContent, Route, SiteConfig } from "@/lib/content";
 import { BulkBarcodeTool } from "./BulkBarcodeTool";
+import { ResultsCounter } from "@/components/ResultsCounter";
 import { contentOf, MarkdownText, PageTable, RichText, type NativePageProps } from "./PageParts";
 
 function ItemGrid({ section }: { section: PageContent["sections"][number] }) {
@@ -25,6 +26,7 @@ export function HomePage({ route, content, config, language = "en" }: NativePage
         <div className="site-container">
           <div className="home-title-row"><h1 id="home-title">{content.h1}</h1></div>
           <BulkBarcodeTool strings={strings.home} />
+          <ResultsCounter />
           <div className="home-lede"><RichText text={content.heroText} /></div>
         </div>
       </section>
