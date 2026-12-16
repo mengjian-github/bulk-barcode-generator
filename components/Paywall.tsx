@@ -45,7 +45,7 @@ export type PaywallOffer = {
   id: string;
   /** The plan's tier id (data-product). */
   tierId: string;
-  /** The button's words with today's price: "Get Studio — $2 first month". */
+  /** The button's words with today's price: "Get Pro — $5.99/month". */
   button: string;
   /** The terms line under it: "then $9/month"; null when nothing follows today's price. */
   terms: string | null;
@@ -222,6 +222,7 @@ function Checkout({ moment, offer, marks }: { moment: PaywallMoment; offer: Payw
     <>
       <a href={offer.href} rel="nofollow" {...ctaMarks(moment, offer, marks)} style={look.button}>{offer.button}</a>
       {offer.terms ? <p style={look.terms}>{offer.terms}</p> : null}
+      <p style={look.terms}>Cancel anytime in the billing portal. <a href="/refund/" style={look.link}>Read the refund policy</a>.</p>
     </>
   );
 }

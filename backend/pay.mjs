@@ -3,8 +3,8 @@ import { currentUser, fail, json, now, ok, uid, wantsHtml } from "./utils.mjs";
 export const PRICES = { pro: 599, "pro-annual": 5990, team: 999, "team-annual": 9990 };
 export const LIMITS = {
   free: { rows_per_batch: 100, batches_per_month: 20, presets: 3, templates: 0, seats: 1 },
-  pro: { rows_per_batch: 2500, batches_per_month: 200, presets: 20, templates: 0, seats: 1 },
-  team: { rows_per_batch: 2500, batches_per_month: 1000, presets: 100, templates: 10, seats: 10 },
+  pro: { rows_per_batch: 1000, batches_per_month: 100, presets: 25, templates: 10, seats: 1 },
+  team: { rows_per_batch: 2500, batches_per_month: 300, presets: 100, templates: 50, seats: 5 },
 };
 const PLAN_IDS = Object.keys(PRICES);
 const activeStatuses = ["active", "trialing", "past_due"];
@@ -48,8 +48,8 @@ async function stripe(env, path, body = null, method = "POST") {
 }
 async function record(env, name, amountUsd, tier, eventId) {
   const props = JSON.stringify({ amount_usd: amountUsd, tier, provider_event_id: eventId });
-  await env.DB.prepare("INSERT INTO shipsite_events(id,name,path,props,props_json,occurred_at,created_at) VALUES(?,?,?,?,?,?,?)")
-    .bind(uid("event"), name, "/api/pay/webhook", props, props, now(), now()).run();
+  await env.DB.prepare("INSERT INTO shipsite_events(id,name,path,props,occurred_at) VALUES(?,?,?,?,?)")
+    .bind(uid("event"), name, "/api/pay/webhook", props, now()).run();
 }
 async function grant(env, { userSub, tier, status = "active", customer = null, subscription = null, periodStart = null, periodEnd = null, cancelAtPeriodEnd = 0, canceledAt = null }) {
   if (!userSub || !subscription) throw new Error("The paid checkout has no account or subscription reference.");
@@ -86,6 +86,7 @@ export async function handlePay(request, env, url) {
       if (subscription && activeStatuses.includes(subscription.status)) plan = subscription.tier_id;
     }
     return json({ plan, limits: LIMITS[plan.split("-annual")[0]] || LIMITS.free, subscription,
+      plans: Object.fromEntries(["free", "pro", "team"].map((tier) => [tier, { limits: LIMITS[tier] }])),
       checkout_ready: Object.fromEntries(PLAN_IDS.map((id) => [id, ready(env, id)])), products: products(env) });
   }
   if (path === "/api/pay/status" && request.method === "GET") {
