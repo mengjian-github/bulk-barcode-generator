@@ -39,6 +39,23 @@ export function StandardSection({ section, children, className = "" }: { section
   </section>;
 }
 
+export function latestUpdatedAt(content: PageContent): string | null {
+  const found: string[] = [];
+  const scan = (value: unknown): void => {
+    if (Array.isArray(value)) { value.forEach(scan); return; }
+    if (!value || typeof value !== "object") return;
+    for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+      if ((key === "dateModified" || key === "datePublished") && typeof child === "string") {
+        const match = child.match(/\d{4}-\d{2}-\d{2}/);
+        if (match) found.push(match[0]);
+      }
+      scan(child);
+    }
+  };
+  scan(content.schema);
+  return found.sort().at(-1) ?? null;
+}
+
 export function contentOf(content: PageContent): PageSection[] {
   return content.sections ?? [];
 }

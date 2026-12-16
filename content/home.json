@@ -160,6 +160,7 @@
         "name": "Bulk Barcode Generator",
         "url": "https://site.example/",
         "applicationCategory": "BusinessApplication",
+        "dateModified": "2026-12-14",
         "operatingSystem": "Any modern web browser",
         "isAccessibleForFree": true,
         "offers": {
