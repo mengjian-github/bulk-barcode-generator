@@ -46,32 +46,159 @@ async function stripe(env, path, body = null, method = "POST") {
   if (!response.ok) throw new Error(data?.error?.message || `Payment provider answered ${response.status}.`);
   return data;
 }
-async function record(env, name, amountUsd, tier, eventId) {
-  const props = JSON.stringify({ amount_usd: amountUsd, tier, provider_event_id: eventId });
-  await env.DB.prepare("INSERT INTO shipsite_events(id,name,path,props,occurred_at) VALUES(?,?,?,?,?)")
-    .bind(uid("event"), name, "/api/pay/webhook", props, now()).run();
+// D1 batch rolls back all effects if the unique completion insert loses a race.
+async function completed(env, id) {
+  return Boolean(await env.DB.prepare("SELECT 1 FROM stripe_webhook_events WHERE provider_event_id=? AND processed_at IS NOT NULL").bind(id).first());
 }
-async function grant(env, { userSub, tier, status = "active", customer = null, subscription = null, periodStart = null, periodEnd = null, cancelAtPeriodEnd = 0, canceledAt = null }) {
-  if (!userSub || !subscription) throw new Error("The paid checkout has no account or subscription reference.");
+async function commitEvent(env, event, effects) {
   const timestamp = now();
-  await env.DB.prepare(`INSERT INTO subscriptions(id,user_sub,provider,provider_customer_id,provider_subscription_id,tier_id,status,current_period_start,current_period_end,cancel_at_period_end,canceled_at,created_at,updated_at)
-    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(provider,provider_subscription_id) DO UPDATE SET user_sub=excluded.user_sub,tier_id=excluded.tier_id,status=excluded.status,current_period_start=excluded.current_period_start,current_period_end=excluded.current_period_end,cancel_at_period_end=excluded.cancel_at_period_end,canceled_at=excluded.canceled_at,updated_at=excluded.updated_at`)
-    .bind(uid("subscription"), userSub, "stripe", customer, subscription, tier, status, periodStart, periodEnd, cancelAtPeriodEnd ? 1 : 0, canceledAt, timestamp, timestamp).run();
-  await env.DB.prepare("UPDATE users SET plan=? WHERE sub=?").bind(tier, userSub).run();
+  const finish = env.DB.prepare(`INSERT INTO stripe_webhook_events(id,provider_event_id,type,created_at,processed_at)
+    VALUES(?,?,?,?,?)`).bind(uid(), event.id, event.type, timestamp, timestamp);
+  const clearPending = env.DB.prepare("DELETE FROM stripe_webhook_events WHERE provider_event_id=? AND processed_at IS NULL").bind(event.id);
+  try {
+    await env.DB.batch([clearPending, ...effects, finish]);
+  } catch (error) {
+    if (!await completed(env, event.id)) throw error;
+    return ok({ duplicate: true });
+  }
+  return ok();
 }
-async function checkoutGrant(env, session, eventId = null) {
-  const tier = session.metadata?.shipsite_tier_id;
-  const userSub = session.client_reference_id || session.metadata?.user_sub;
-  if (!PLAN_IDS.includes(tier) || !userSub || !session.subscription) throw new Error("Checkout entitlement details are incomplete.");
-  const subscription = await stripe(env, `subscriptions/${session.subscription}`, null, "GET");
-  await grant(env, { userSub, tier, status: subscription.status, customer: session.customer, subscription: subscription.id,
-    periodStart: subscription.current_period_start ? new Date(subscription.current_period_start * 1000).toISOString() : null,
-    periodEnd: subscription.current_period_end ? new Date(subscription.current_period_end * 1000).toISOString() : null,
-    cancelAtPeriodEnd: subscription.cancel_at_period_end, canceledAt: subscription.canceled_at ? new Date(subscription.canceled_at * 1000).toISOString() : null });
-  await env.DB.prepare("UPDATE billing_orders SET status='completed',amount_usd=?,updated_at=? WHERE checkout_session_id=?")
-    .bind(Number(session.amount_total || PRICES[tier]) / 100, now(), session.id).run();
-  if (eventId) await record(env, "purchase", Number(session.amount_total || PRICES[tier]) / 100, tier.split("-annual")[0], eventId);
+const ref = value => typeof value === 'string' ? value : value?.id;
+const iso = seconds => seconds ? new Date(seconds * 1000).toISOString() : null;
+const project = object => object?.metadata?.shipsite_project_id;
+function compatible(env, object, tier, buyer) {
+  const meta = object?.metadata || {};
+  return (object?.livemode == null || object.livemode === isLive(env)) &&
+    (project(object) == null || project(object) === env.SHIPSITE_PROJECT_ID) &&
+    (meta.shipsite_tier_id == null || meta.shipsite_tier_id === tier) &&
+    (meta.user_sub == null || meta.user_sub === buyer);
 }
+function record(env, name, cents, tier, eventId, source) {
+  const props = JSON.stringify({ amount_usd: cents / 100, tier: tier.split('-annual')[0], provider_event_id: eventId });
+  const timestamp = now();
+  return env.DB.prepare(`INSERT INTO shipsite_events(id,name,path,props,props_json,occurred_at,created_at)
+    SELECT ?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM shipsite_events WHERE id=? OR
+      (name=? AND json_extract(CASE WHEN json_valid(props) THEN props END,'$.provider_event_id')=?))`)
+    .bind(source, name, '/api/pay/webhook', props, props, timestamp, timestamp, source, name, eventId);
+}
+async function localSubscription(env, id) {
+  return env.DB.prepare("SELECT * FROM subscriptions WHERE provider='stripe' AND provider_subscription_id=?").bind(id).first();
+}
+async function retrieve(env, collection, id) {
+  const result = await stripe(env, `${collection}/${encodeURIComponent(id)}`, null, 'GET');
+  if (!id || result?.id !== id) throw new Error('Missing Stripe resource');
+  return result;
+}
+async function effectsFor(env,event) {
+  const object = event.data?.object;
+  if (!env.SHIPSITE_PROJECT_ID) throw new Error('Missing project');
+  if (!object?.id || event.livemode !== isLive(env) || (object.livemode != null && object.livemode !== event.livemode) ||
+      (project(object) != null && project(object) !== env.SHIPSITE_PROJECT_ID)) return [];
+  if (['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(event.type)) return subscriptionEffects(env,object,object,event);
+  if (event.type.startsWith('customer.subscription.')) return subscriptionEffects(env,object,null,event);
+  if (event.type === 'charge.refunded') return refundEffects(env,event,object);
+  return [];
+}
+function validPrice(env, sub, tier, buyer, linked) {
+  const items = sub.items?.data;
+  const price = items?.[0]?.price;
+  if (!price?.id || items.length !== 1 || sub.items.has_more || (items[0].quantity ?? 1) !== 1 ||
+      !compatible(env, price, tier, buyer) || !compatible(env, price.product, tier, buyer) ||
+      price.currency !== 'usd' || (price.recurring && price.recurring.interval !== (tier.endsWith('-annual') ? 'year' : 'month'))) return false;
+  if (price.id === priceId(env,tier)) return price.unit_amount === PRICES[tier];
+  // An archived Stripe price can continue to renew an existing local subscription.
+  return linked?.tier_id === tier && price.active === false && price.unit_amount > 0 &&
+    (ref(price.product) === productId(env,tier) && !!productId(env,tier) ||
+      (project(price) === env.SHIPSITE_PROJECT_ID && price.metadata.shipsite_tier_id === tier));
+}
+async function subscriptionEffects(env, object, session, event) {
+  const id = session ? ref(session.subscription) : object.id;
+  const customer = ref(object.customer);
+  if (!id || !customer) return [];
+  const local = await localSubscription(env,id);
+  const order = session && await env.DB.prepare(`SELECT * FROM billing_orders WHERE provider='stripe' AND checkout_session_id=?`).bind(session.id).first();
+  const buyer = local?.user_sub || order?.user_sub || session?.client_reference_id || object.metadata?.user_sub;
+  const tier = order?.tier_id || object.metadata?.shipsite_tier_id || local?.tier_id;
+  if (!buyer || !PLAN_IDS.includes(tier) || (!local && !order && project(object) !== env.SHIPSITE_PROJECT_ID) ||
+      !compatible(env,object,tier,buyer) || (local && (local.user_sub !== buyer || (local.provider_customer_id && local.provider_customer_id !== customer))) ||
+      (session?.client_reference_id && session.client_reference_id !== buyer) ||
+      (order && (order.user_sub !== buyer || order.currency?.toUpperCase() !== 'USD' || !['pending','completed'].includes(order.status)))) return [];
+  if (session) {
+    const discount = session.total_details?.amount_discount ?? 0;
+    if (session.mode !== 'subscription' || session.payment_status !== 'paid' || session.currency !== 'usd' ||
+        !Number.isSafeInteger(session.amount_total) || session.amount_total <= 0 || !Number.isSafeInteger(discount) || discount < 0 ||
+        session.amount_total + discount !== PRICES[tier] || (discount && session.amount_subtotal !== PRICES[tier]) ||
+        (order && Math.round(order.amount_usd*100) !== (order.status === 'pending' ? PRICES[tier] : session.amount_total))) return [];
+  }
+  if (!await env.DB.prepare('SELECT sub FROM users WHERE sub=?').bind(buyer).first()) return [];
+  if (await env.DB.prepare(`SELECT 1 FROM subscriptions WHERE provider='stripe' AND provider_customer_id=? AND user_sub<>?
+    UNION ALL SELECT 1 FROM billing_customers WHERE provider='stripe' AND provider_customer_id=? AND user_sub<>?`).bind(customer,buyer,customer,buyer).first()) return [];
+
+  // Read current state rather than replay a delayed snapshot. Deletion is terminal.
+  const deleted = event?.type === 'customer.subscription.deleted';
+  const sub = deleted ? object : await retrieve(env,'subscriptions',id);
+  if (!sub.status || !ref(sub.customer)) throw new Error('Incomplete subscription');
+  if (ref(sub.customer) !== customer || !compatible(env,sub,tier,buyer)) return [];
+  const terminal = deleted || ['canceled','incomplete_expired'].includes(sub.status);
+  if ((!terminal || !local) && !validPrice(env,sub,tier,buyer,local)) return [];
+  if (!local && !terminal && !['active','trialing'].includes(sub.status)) return [];
+  const item = sub.items?.data?.[0];
+  const start = iso(sub.current_period_start ?? item?.current_period_start) || local?.current_period_start || null;
+  const end = iso(sub.current_period_end ?? item?.current_period_end) || local?.current_period_end || null;
+  const effects = [];
+  const timestamp = now();
+  if (!local?.deleted_at && !['canceled','incomplete_expired'].includes(local?.status) &&
+      (terminal || !local?.current_period_end || end >= local.current_period_end)) {
+    // Optimistic guard: a concurrent change since the Stripe read must force a retry.
+    // status is NOT NULL, so a stale write aborts the entire batch.
+    effects.push(env.DB.prepare(`INSERT INTO subscriptions(id,user_sub,provider,provider_customer_id,provider_subscription_id,tier_id,status,current_period_start,current_period_end,cancel_at_period_end,canceled_at,deleted_at,created_at,updated_at)
+      VALUES(?,?,'stripe',?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(provider,provider_subscription_id) DO UPDATE SET
+      status=CASE WHEN subscriptions.updated_at=? AND subscriptions.id=? THEN excluded.status END,
+      provider_customer_id=excluded.provider_customer_id,tier_id=excluded.tier_id,current_period_start=excluded.current_period_start,
+      current_period_end=excluded.current_period_end,cancel_at_period_end=excluded.cancel_at_period_end,canceled_at=excluded.canceled_at,
+      deleted_at=excluded.deleted_at,updated_at=excluded.updated_at`)
+      .bind(uid('subscription'),buyer,customer,id,tier,deleted?'canceled':sub.status,start,end,sub.cancel_at_period_end?1:0,
+        iso(sub.canceled_at),terminal?timestamp:null,timestamp,new Date(Math.max(Date.now(),(Date.parse(local?.updated_at)||0)+1)).toISOString(),local?.updated_at??null,local?.id??null));
+    effects.push(env.DB.prepare(`UPDATE users SET plan=COALESCE((SELECT tier_id FROM subscriptions WHERE user_sub=? AND status IN ('active','trialing','past_due') ORDER BY updated_at DESC LIMIT 1),'free') WHERE sub=?`).bind(buyer,buyer));
+  }
+  if (session) {
+    if (order) effects.push(env.DB.prepare(`UPDATE billing_orders SET status='completed',amount_usd=?,updated_at=? WHERE id=?`).bind(session.amount_total/100,timestamp,order.id));
+    if (event) effects.push(record(env,'purchase',session.amount_total,tier,event.id,`stripe:purchase:${session.id}`));
+  }
+  return effects;
+}
+async function checkoutGrant(env, session) {
+  const effects = await subscriptionEffects(env,session,session,null);
+  if (!effects.length) throw new Error('Unverified checkout');
+  await env.DB.batch(effects);
+}
+async function refundEffects(env,event,charge) {
+  const customer = ref(charge.customer);
+  const total = charge.amount_refunded;
+  const before = event.data.previous_attributes?.amount_refunded ?? 0;
+  if (!customer || charge.currency !== 'usd' || !charge.paid || !Number.isSafeInteger(charge.amount) ||
+      !Number.isSafeInteger(total) || !Number.isSafeInteger(before) || before < 0 || total <= before || total > charge.amount) return [];
+  let invoiceId = ref(charge.invoice);
+  if (!invoiceId && ref(charge.payment_intent)) {
+    // New Stripe versions link charges to invoices via InvoicePayment.
+    const intent = ref(charge.payment_intent);
+    const payments = await stripe(env,`invoice_payments?payment[type]=payment_intent&payment[payment_intent]=${encodeURIComponent(intent)}`,null,'GET');
+    if (!Array.isArray(payments?.data)) throw new Error('Incomplete invoice payments');
+    if (payments.data.length !== 1 || ref(payments.data[0].payment?.payment_intent) !== intent) return [];
+    invoiceId = ref(payments.data[0].invoice);
+  }
+  if (!invoiceId) return [];
+  const invoice = await retrieve(env,'invoices',invoiceId);
+  const details = invoice.parent?.subscription_details || invoice.subscription_details;
+  const id = ref(invoice.subscription) || ref(details?.subscription);
+  if (!id || ref(invoice.customer) !== customer || invoice.currency !== 'usd' || invoice.amount_paid !== charge.amount ||
+      (invoice.charge && ref(invoice.charge) !== charge.id)) return [];
+  const local = await localSubscription(env,id);
+  if (!local?.user_sub || local.provider_customer_id !== customer || !PLAN_IDS.includes(local.tier_id)) return [];
+  if (![charge,invoice,details].every(o=>compatible(env,o,local.tier_id,local.user_sub))) return [];
+  return [record(env,'refund',total-before,local.tier_id,event.id,`stripe:refund:${charge.id}:${total}`)];
+}
+
 async function currentSubscription(env, userSub) {
   return env.DB.prepare("SELECT * FROM subscriptions WHERE user_sub=? ORDER BY updated_at DESC LIMIT 1").bind(userSub).first();
 }
@@ -167,24 +294,11 @@ export async function handlePay(request, env, url) {
       if (difference) throw new Error("Invalid signature.");
       event = JSON.parse(raw);
     } catch { return fail("invalid_signature", "Webhook signature verification failed.", 400); }
-    const inserted = await env.DB.prepare("INSERT OR IGNORE INTO stripe_webhook_events(id,provider_event_id,type,created_at,processed_at) VALUES(?,?,?,?,?)")
-      .bind(uid("stripe_event"), event.id, event.type, now(), null).run();
-    if (!inserted.meta.changes) return ok({ received: true, duplicate: true });
+    if (!event?.id || !event.type) return fail('invalid_event','Invalid Stripe event.',400);
     try {
-      const object = event.data.object;
-      if (event.type === "checkout.session.completed") await checkoutGrant(env, object, event.id);
-      else if (event.type.startsWith("customer.subscription.")) {
-        const existing = await env.DB.prepare("SELECT user_sub FROM subscriptions WHERE provider='stripe' AND provider_subscription_id=?").bind(object.id).first();
-        const userSub = existing?.user_sub || object.metadata?.user_sub;
-        const tier = object.metadata?.shipsite_tier_id || object.items?.data?.[0]?.price?.metadata?.shipsite_tier_id;
-        if (userSub && PLAN_IDS.includes(tier)) await grant(env, { userSub, tier, status: object.status, customer: object.customer, subscription: object.id,
-          periodStart: object.current_period_start ? new Date(object.current_period_start * 1000).toISOString() : null,
-          periodEnd: object.current_period_end ? new Date(object.current_period_end * 1000).toISOString() : null,
-          cancelAtPeriodEnd: object.cancel_at_period_end, canceledAt: object.canceled_at ? new Date(object.canceled_at * 1000).toISOString() : null });
-      } else if (event.type === "charge.refunded") await record(env, "refund", Number(object.amount_refunded || 0) / 100, object.metadata?.shipsite_tier_id || "unknown", event.id);
-      await env.DB.prepare("UPDATE stripe_webhook_events SET processed_at=? WHERE provider_event_id=?").bind(now(), event.id).run();
-      return ok({ received: true });
-    } catch (error) { return fail("webhook_processing_failed", error.message, 500); }
+      if (await completed(env,event.id)) return ok({received:true,duplicate:true});
+      return await commitEvent(env,event,await effectsFor(env,event));
+    } catch { return fail('webhook_processing_failed','Webhook processing failed.',500); }
   }
   return null;
 }
