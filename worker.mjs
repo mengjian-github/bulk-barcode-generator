@@ -23,7 +23,6 @@ import { handleAuth } from "./backend/auth.mjs";
 import { handlePay } from "./backend/pay.mjs";
 import { handleWorkspaces, handleWorkspace, handleWorkspaceItem, handleWorkspaceBatches, handleWorkspaceMembers } from "./backend/workspace.mjs";
 import { handleContact } from "./backend/contact.mjs";
-import { currentUser } from "./backend/utils.mjs";
 import { handleEvents } from "./backend/events.mjs";
 
 const cspManifestCache = new WeakMap();
@@ -88,7 +87,7 @@ async function api(request, env, url) {
   const path = url.pathname;
   if (path === "/api/_site/events") return handleEvents(request, env);
   if (path.startsWith("/api/auth/")) return handleAuth(request, env, url);
-  if (path.startsWith("/api/pay/")) return handlePay(request, env, url, await currentUser(request, env), path);
+  if (path.startsWith("/api/pay/")) return handlePay(request, env, url);
   if (path === "/api/_site/contact") return handleContact(request, env);
   if (path === "/api/workspaces") return handleWorkspaces(request, env, url);
   let match = path.match(/^\/api\/workspaces\/([^/]+)$/);
