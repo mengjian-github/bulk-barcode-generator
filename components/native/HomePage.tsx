@@ -2,7 +2,8 @@ import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import { uiStringsFor } from "@/lib/ui-strings";
 import type { PageContent, Route, SiteConfig } from "@/lib/content";
 import { BulkBarcodeTool } from "./BulkBarcodeTool";
-import { contentOf, MarkdownText, PageTable, RichText, type NativePageProps } from "./PageParts";
+import { ResultsCounter } from "@/components/ResultsCounter";
+import { contentOf, latestUpdatedAt, MarkdownText, PageTable, RichText, type NativePageProps } from "./PageParts";
 
 function ItemGrid({ section }: { section: PageContent["sections"][number] }) {
   return <div className="item-grid">{section.items?.map((item) => <article className="text-item" key={item.title}><h3>{item.title}</h3><RichText text={item.body} /></article>)}</div>;
@@ -18,6 +19,7 @@ function HomeSection({ section }: { section: PageContent["sections"][number] }) 
 
 export function HomePage({ route, content, config, language = "en" }: NativePageProps & { route: Route; content: PageContent; config: SiteConfig }) {
   const strings = uiStringsFor(language);
+  const updatedAt = latestUpdatedAt(content);
   return <div className="site-shell home-page">
     <SiteHeader config={config} route={route.path} language={language} />
     <main id="main-content">
@@ -25,7 +27,9 @@ export function HomePage({ route, content, config, language = "en" }: NativePage
         <div className="site-container">
           <div className="home-title-row"><h1 id="home-title">{content.h1}</h1></div>
           <BulkBarcodeTool strings={strings.home} />
+          <ResultsCounter />
           <div className="home-lede"><RichText text={content.heroText} /></div>
+          {updatedAt ? <p className="table-date">Last updated <time dateTime={updatedAt}>{updatedAt}</time></p> : null}
         </div>
       </section>
       {contentOf(content).map((section) => <HomeSection section={section} key={section.id} />)}

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { SiteConfig } from "@/lib/content";
 import { AccountArea } from "@/components/AccountArea";
+import { VisitBeacon } from "@/components/VisitBeacon";
 import { uiStringsFor } from "@/lib/ui-strings";
 
 type ChromeProps = { config: SiteConfig; route: string; currentPath?: string; language?: string; messages?: Record<string, unknown> };
@@ -31,7 +32,10 @@ export function SiteHeader({ config, route, currentPath, language = "en" }: Chro
     document.addEventListener("keydown", close);
     return () => document.removeEventListener("keydown", close);
   }, [open]);
-  return <header className="site-header">
+  return <>
+    <a className="ss-skip-link" href="#main-content">Skip to main content</a>
+    <header className="site-header">
+    <VisitBeacon />
     <div className="header-inner">
       <a className="brand-link" href="/" aria-label={config.brandName}>{config.brandLogo ? <img className="brand-logo" src={config.brandLogo} alt="" /> : <BrandMark />}</a>
       <nav className="desktop-nav" aria-label="Primary navigation">
@@ -48,7 +52,8 @@ export function SiteHeader({ config, route, currentPath, language = "en" }: Chro
       {config.nav.map((item) => <a key={item.href} href={item.href} aria-current={activePath === item.href ? "page" : undefined}>{item.label}</a>)}
       <AccountArea layout="list" />
     </nav>
-  </header>;
+  </header>
+  </>;
 }
 
 export function SiteFooter({ config }: ChromeProps) {
