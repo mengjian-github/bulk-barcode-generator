@@ -32,8 +32,8 @@ export function PricingPage({ content, config, route }: NativePageProps) {
   const strings = uiStringsFor("en").pricing;
   const [plans, comparison, faq, trust] = content.sections;
   const items = plans.items ?? [];
-  const monthly = [items[0], items[1], items[3]].filter(Boolean);
-  const yearly = [items[0], items[2], items[4]].filter(Boolean);
+  const monthlyItems = [items[0], items[1], items[3]].filter(Boolean);
+  const annualItems = [items[0], items[2], items[4]].filter(Boolean);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -67,8 +67,7 @@ export function PricingPage({ content, config, route }: NativePageProps) {
         {notice ? <p role="status" className="checkout-notice">{notice} <a href="/#tool">Use the free tool</a></p> : null}
       </div></header>
       <section id={plans.id} className="pricing-plans"><div className="site-container"><h2 className="sr-only">{plans.title}</h2>
-        <div className="pricing-grid" data-billing="month" hidden={annual}>{renderPlans(monthly, false)}</div>
-        <div className="pricing-grid" data-billing="year" hidden={!annual}>{renderPlans(yearly, true)}</div>
+        <div className="pricing-grid" data-billing={annual ? "year" : "month"}>{renderPlans(annual ? annualItems : monthlyItems, annual)}</div>
         <RichText className="pricing-intro" text={plans.body} />
       </div></section>
       <section id={comparison.id} className="page-section comparison-section"><div className="site-container"><h2>{comparison.title}</h2><RichText text={comparison.body} /><PageTable section={comparison} /></div></section>
