@@ -59,9 +59,9 @@ async function commitEvent(env, event, effects) {
     await env.DB.batch([clearPending, ...effects, finish]);
   } catch (error) {
     if (!await completed(env, event.id)) throw error;
-    return ok({ duplicate: true });
+    return ok({ received:true, duplicate: true });
   }
-  return ok();
+  return ok({received:true});
 }
 const ref = value => typeof value === 'string' ? value : value?.id;
 const iso = seconds => seconds ? new Date(seconds * 1000).toISOString() : null;
@@ -96,6 +96,14 @@ async function effectsFor(env,event) {
       (project(object) != null && project(object) !== env.SHIPSITE_PROJECT_ID)) return [];
   if (['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(event.type)) return subscriptionEffects(env,object,object,event);
   if (event.type.startsWith('customer.subscription.')) return subscriptionEffects(env,object,null,event);
+  if (event.type === 'refund.created' || event.type === 'refund.updated') {
+    if (object.status !== 'succeeded' || object.currency !== 'usd' || !ref(object.charge) ||
+        !Number.isSafeInteger(object.amount) || object.amount <= 0) return [];
+    const charge = await retrieve(env,'charges',ref(object.charge));
+    if (object.payment_intent && ref(object.payment_intent) !== ref(charge.payment_intent)) return [];
+    if (charge.amount_refunded < object.amount) throw Error('Incomplete charge');
+    return refundEffects(env,event,charge);
+  }
   if (event.type === 'charge.refunded') return refundEffects(env,event,object);
   return [];
 }
@@ -117,9 +125,12 @@ async function subscriptionEffects(env, object, session, event) {
   if (!id || !customer) return [];
   const local = await localSubscription(env,id);
   const order = session && await env.DB.prepare(`SELECT * FROM billing_orders WHERE provider='stripe' AND checkout_session_id=?`).bind(session.id).first();
-  const buyer = local?.user_sub || order?.user_sub || session?.client_reference_id || object.metadata?.user_sub;
-  const tier = order?.tier_id || object.metadata?.shipsite_tier_id || local?.tier_id;
-  if (!buyer || !PLAN_IDS.includes(tier) || (!local && !order && project(object) !== env.SHIPSITE_PROJECT_ID) ||
+  if (session ? !order : !local) return [];
+  const buyer = order?.user_sub || local?.user_sub;
+  const tier = order?.tier_id || local?.tier_id;
+  if (!buyer || !PLAN_IDS.includes(tier) || (local && local.tier_id !== tier) ||
+      (order?.provider_session_id && order.provider_session_id !== session.id) ||
+      (object.metadata?.order_id != null && session && object.metadata.order_id !== order.id) ||
       !compatible(env,object,tier,buyer) || (local && (local.user_sub !== buyer || (local.provider_customer_id && local.provider_customer_id !== customer))) ||
       (session?.client_reference_id && session.client_reference_id !== buyer) ||
       (order && (order.user_sub !== buyer || order.currency?.toUpperCase() !== 'USD' || !['pending','completed'].includes(order.status)))) return [];
@@ -139,6 +150,7 @@ async function subscriptionEffects(env, object, session, event) {
   const sub = deleted ? object : await retrieve(env,'subscriptions',id);
   if (!sub.status || !ref(sub.customer)) throw new Error('Incomplete subscription');
   if (ref(sub.customer) !== customer || !compatible(env,sub,tier,buyer)) return [];
+  if (order && sub.metadata?.order_id != null && sub.metadata.order_id !== order.id) return [];
   const terminal = deleted || ['canceled','incomplete_expired'].includes(sub.status);
   if ((!terminal || !local) && !validPrice(env,sub,tier,buyer,local)) return [];
   if (!local && !terminal && !['active','trialing'].includes(sub.status)) return [];
@@ -195,8 +207,20 @@ async function refundEffects(env,event,charge) {
       (invoice.charge && ref(invoice.charge) !== charge.id)) return [];
   const local = await localSubscription(env,id);
   if (!local?.user_sub || local.provider_customer_id !== customer || !PLAN_IDS.includes(local.tier_id)) return [];
-  if (![charge,invoice,details].every(o=>compatible(env,o,local.tier_id,local.user_sub))) return [];
-  return [record(env,'refund',total-before,local.tier_id,event.id,`stripe:refund:${charge.id}:${total}`)];
+  const linked = [event.data.object,charge,invoice,details];
+  if (!linked.every(o=>compatible(env,o,local.tier_id,local.user_sub))) return [];
+  // Both event families report the same cumulative charge. Subtract already
+  // recorded dollars inside the batch, including legacy partial refund rows.
+  const prefix = `stripe:refund:${charge.id}:`;
+  const props = JSON.stringify({tier:local.tier_id.split('-annual')[0],provider_event_id:event.id});
+  const timestamp = now();
+  return [env.DB.prepare(`WITH balance AS (
+    SELECT ? - COALESCE(SUM(round(json_extract(props,'$.amount_usd')*100)),0) AS cents
+    FROM shipsite_events WHERE name='refund' AND substr(id,1,length(?))=?
+  ) INSERT INTO shipsite_events(id,name,path,props,props_json,occurred_at,created_at)
+    SELECT ?,'refund','/api/pay/webhook',json_set(?,'$.amount_usd',cents/100.0),
+    json_set(?,'$.amount_usd',cents/100.0),?,? FROM balance WHERE cents>0`)
+    .bind(total,prefix,prefix,prefix+total,props,props,timestamp,timestamp)];
 }
 
 async function currentSubscription(env, userSub) {
@@ -233,19 +257,19 @@ export async function handlePay(request, env, url) {
       return fail("sign_in_required", "Sign in to continue to secure checkout.", 401);
     }
     try {
+      const orderId = uid('order');
+      const metadata = { order_id: orderId, shipsite_project_id: env.SHIPSITE_PROJECT_ID, shipsite_tier_id: plan, user_sub: user.sub };
       const session = await stripe(env, "checkout/sessions", {
         mode: "subscription", line_items: [{ price: priceId(env, plan), quantity: 1 }],
         success_url: `${url.origin}/api/pay/return?session_id={CHECKOUT_SESSION_ID}&plan=${plan}`,
         cancel_url: `${url.origin}/pricing/?checkout=cancelled&plan=${plan}`,
         client_reference_id: user.sub, customer_email: user.email || undefined,
-        metadata: { shipsite_project_id: env.SHIPSITE_PROJECT_ID, shipsite_tier_id: plan, user_sub: user.sub },
-        "subscription_data[metadata][shipsite_project_id]": env.SHIPSITE_PROJECT_ID,
-        "subscription_data[metadata][shipsite_tier_id]": plan,
+        metadata, subscription_data: { metadata },
         allow_promotion_codes: "true",
       });
       if (!session.url) throw new Error("The payment provider did not return a checkout address.");
       await env.DB.prepare("INSERT INTO billing_orders(id,user_sub,tier_id,provider,provider_session_id,checkout_session_id,status,amount_usd,currency,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)")
-        .bind(uid("order"), user.sub, plan, "stripe", session.id, session.id, "pending", PRICES[plan] / 100, "USD", now(), now()).run();
+        .bind(orderId, user.sub, plan, "stripe", session.id, session.id, "pending", PRICES[plan] / 100, "USD", now(), now()).run();
       return Response.redirect(session.url, 303);
     } catch (error) {
       return wantsHtml(request) ? pricingRedirect(url, "checkout_failed", plan) : fail("checkout_failed", error.message, 502);
@@ -278,23 +302,42 @@ export async function handlePay(request, env, url) {
       return Response.redirect(portal.url, 303);
     } catch (error) { return wantsHtml(request) ? pricingRedirect(url, "portal_failed") : fail("portal_failed", error.message, 502); }
   }
-  if (path === "/api/pay/webhook" && request.method === "POST") {
-    if (!configuredKey(env) || !webhookSecret(env)) return fail("invalid_signature", "Webhook signature verification is not configured.", 400);
-    const signature = request.headers.get("stripe-signature") || "", raw = await request.text();
+  const relay = path === '/api/pay/relay';
+  if (relay || path === '/api/pay/webhook') {
+    if (request.method !== 'POST') return fail('method','POST required.',405);
+    const secret = relay ? env.OWNER_RELAY_SECRET : webhookSecret(env);
+    if (!secret?.trim() || (relay ? [env.PAYMENT_WEBHOOK_SECRET,env.PAYMENT_TEST_WEBHOOK_SECRET].includes(secret) : !configuredKey(env)))
+      return fail('invalid_signature','Verification unavailable.',relay ? 503 : 400);
     let event;
     try {
-      const parts = Object.fromEntries(signature.split(",").map((part) => part.split("=")));
-      const timestamp = Number(parts.t);
-      if (!timestamp || Math.abs(Date.now() / 1000 - timestamp) > 300 || !parts.v1) throw new Error("Invalid signature timestamp.");
-      const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(webhookSecret(env)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-      const bytes = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${timestamp}.${raw}`));
-      const expected = [...new Uint8Array(bytes)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
-      if (expected.length !== parts.v1.length) throw new Error("Invalid signature.");
-      let difference = 0; for (let i = 0; i < expected.length; i++) difference |= expected.charCodeAt(i) ^ parts.v1.charCodeAt(i);
-      if (difference) throw new Error("Invalid signature.");
-      event = JSON.parse(raw);
-    } catch { return fail("invalid_signature", "Webhook signature verification failed.", 400); }
-    if (!event?.id || !event.type) return fail('invalid_event','Invalid Stripe event.',400);
+      const parts = (request.headers.get('stripe-signature') || '').split(',').map(x=>x.trim());
+      const times = parts.filter(x=>x.startsWith('t='));
+      const t = times[0]?.slice(2);
+      if (times.length !== 1 || !/^\d+$/.test(t) || Math.abs(Math.floor(Date.now()/1000)-Number(t)) > 300) throw Error();
+      const raw = new Uint8Array(await request.arrayBuffer());
+      const encoder = new TextEncoder();
+      const prefix = encoder.encode(t+'.');
+      const message = new Uint8Array(prefix.length+raw.length);
+      message.set(prefix); message.set(raw,prefix.length);
+      const key = await crypto.subtle.importKey('raw',encoder.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['verify']);
+      let verified = false;
+      for (const part of parts) {
+        if (!/^v1=[a-f0-9]{64}$/i.test(part)) continue;
+        const mac = Uint8Array.from(part.slice(3).match(/../g),x=>parseInt(x,16));
+        if (await crypto.subtle.verify('HMAC',key,mac,message)) { verified=true; break; }
+      }
+      if (!verified) throw Error();
+      event = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
+    } catch { return fail('invalid_signature','Webhook signature verification failed.',400); }
+    const site = env.SHIPSITE_PROJECT_ID;
+    if (relay && event?.type === 'shipsite.relay.probe') {
+      return site && event.project === site && event.livemode !== false ? new Response(null,{status:204}) : fail('invalid_probe','Invalid probe.',400);
+    }
+    const object = event?.data?.object;
+    if (typeof event?.id !== 'string' || !event.id || typeof event.type !== 'string' || !event.type || !object?.id ||
+        !site || event.livemode !== isLive(env) || (object.livemode != null && object.livemode !== event.livemode) ||
+        (relay && (!isLive(env) || project(object) !== site)) || (project(object)!=null && project(object)!==site))
+      return fail('invalid_event','Invalid Stripe event.',400);
     try {
       if (await completed(env,event.id)) return ok({received:true,duplicate:true});
       return await commitEvent(env,event,await effectsFor(env,event));

@@ -22,7 +22,7 @@ function PlanCard({ plan, cta, recommended }: { plan: PlanItem; cta?: PageCta; a
     <p className="plan-price"><span>${monthlyPrice}</span>{monthlyPrice !== "0" ? <small>{strings.perMonth}</small> : null}</p>
     <p className="plan-billing">{annualCharge ? <>{strings.billedYearly.replace("{amount}", annualCharge)}{saving ? <> · {strings.save}</> : null}</> : monthlyPrice === "0" ? strings.noCharge : plan.cadence || "Billed monthly"}</p>
     <p className="plan-description">{use ? <strong>{use.replace(/^Recommended /, "").replace(/^for /,"For ")}</strong> : null}{detail}</p>
-    {checkout ? <><a className="button button-primary" style={{ width: "100%" }} href={`/api/pay/checkout?plan=${cta.product}`} data-shipsite-checkout data-product={cta.product} data-shipsite-cta data-shipsite-moment="page" data-shipsite-offer={cta.product}>{cta.label}</a><p className="plan-trust-line">Cancel anytime in the billing portal. Read the <a className="text-link" href="/refund/">refund policy</a>.</p></> : <a className="button button-secondary" href="/#tool">{cta?.label ?? "Use the free tool"}</a>}
+    {checkout ? <a className="button button-primary" style={{ width: "100%" }} href={`/api/pay/checkout?plan=${cta.product}`} data-shipsite-checkout data-product={cta.product} data-shipsite-cta data-shipsite-moment="page" data-shipsite-offer={cta.product}>{cta.label}</a> : <a className="button button-secondary" href="/#tool">{cta?.label ?? "Use the free tool"}</a>}
   </article>;
 }
 
@@ -69,6 +69,7 @@ export function PricingPage({ content, config, route }: NativePageProps) {
       <section id={plans.id} className="pricing-plans"><div className="site-container"><h2 className="sr-only">{plans.title}</h2>
         <div className="pricing-grid" data-billing="month" hidden={annual} inert={annual}>{renderPlans(monthlyItems, false)}</div>
         <div className="pricing-grid" data-billing="year" hidden={!annual} inert={!annual}>{renderPlans(annualItems, true)}</div>
+        <p className="plan-trust-line">Cancel anytime in the billing portal. Read the <a className="text-link" href="/refund/">refund policy</a>.</p>
         <RichText className="pricing-intro" text={plans.body} />
       </div></section>
       <section id={comparison.id} className="page-section comparison-section"><div className="site-container"><h2>{comparison.title}</h2><RichText text={comparison.body} /><PageTable section={comparison} /></div></section>
