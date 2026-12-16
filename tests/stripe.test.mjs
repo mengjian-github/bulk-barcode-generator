@@ -10,6 +10,7 @@ function fixture(t) {
   t.after(()=>db.close());
   for (const migration of ['0001_initial','0006_pay_tables']) db.exec(readFileSync(new URL(`../migrations/${migration}.sql`,import.meta.url),'utf8'));
   db.exec(`INSERT INTO users(sub,created_at) VALUES('alice','now'),('bob','now')`);
+  db.exec(`INSERT INTO billing_orders VALUES('o','alice','pro','stripe','cs','cs','pending',5.99,'USD','now','now')`);
   const DB = {
     prepare(sql) {
       const statement = db.prepare(sql);
@@ -41,7 +42,7 @@ function fixture(t) {
   }
   const one = sql=>db.prepare(sql).get();
   const count = table=>one(`SELECT COUNT(*) n FROM ${table}`).n;
-  return {send,db,one,count,session,sub,price,resources,invoice};
+  return {env,send,db,one,count,session,sub,price,resources,invoice};
 }
 
 test('rollback after effects, retry pending marker, concurrent duplicates and prior completions',async t=>{
@@ -70,7 +71,7 @@ test('signed foreign, unlinked, wrong buyer, price, mode or amount never grants;
   const {send,session,price,resources,sub,count}=fixture(t);
   assert.equal(await send('bad',session,undefined,false,{},true),400);
   await send('live',session,undefined,true);
-  for (const [i,change] of [{metadata:{...session.metadata,shipsite_project_id:'elsewhere'}},{metadata:{shipsite_tier_id:'pro',user_sub:'alice'}},{amount_total:1},{currency:'eur'},{client_reference_id:'bob'},{customer:'different'}].entries()) await send('bad'+i,{...session,...change});
+  for (const [i,change] of [{metadata:{...session.metadata,shipsite_project_id:'elsewhere'}},{id:'unlinked',metadata:{shipsite_tier_id:'pro',user_sub:'alice'}},{amount_total:1},{currency:'eur'},{client_reference_id:'bob'},{customer:'different'}].entries()) await send('bad'+i,{...session,...change});
   price.id='other'; await send('price'); price.id='price';
   assert.equal(count('subscriptions'),0);
   assert.equal(count('shipsite_events'),0);
@@ -83,7 +84,6 @@ test('signed foreign, unlinked, wrong buyer, price, mode or amount never grants;
 
 test('untagged order and archived renewal; stale events cannot regress period or resurrect deletion',async t=>{
   const {send,session,sub,price,db,one}=fixture(t);
-  db.exec(`INSERT INTO billing_orders VALUES('o','alice','pro','stripe','cs','cs','pending',5.99,'USD','now','now')`);
   session.metadata={};
   assert.equal(await send('checkout'),200);
   assert.equal(one('SELECT status FROM billing_orders').status,'completed');
@@ -108,7 +108,7 @@ test('untagged order and archived renewal; stale events cannot regress period or
 });
 
 test('refund requires owned invoice, subscription and customer, records partial delta once',async t=>{
-  const {send,resources,invoice,one,count}=fixture(t);
+  const {send,resources,invoice,one,count,db}=fixture(t);
   await send('start');
   const charge={id:'ch',invoice:'inv',paid:true,customer:'cus',amount:599,amount_refunded:300,currency:'usd'};
   const refund=(id,change={})=>send(id,{...charge,...change},'charge.refunded',false,{amount_refunded:100});
@@ -119,8 +119,69 @@ test('refund requires owned invoice, subscription and customer, records partial 
   resources['invoices/inv']=null;
   assert.equal(await refund('r'),500);
   resources['invoices/inv']=invoice;
+  db.exec(`INSERT INTO shipsite_events(id,name,path,props,props_json,occurred_at,created_at) VALUES('stripe:refund:ch:100','refund','/api/pay/webhook','{"amount_usd":1}','{}','now','now')`);
   assert.equal(await refund('r'),200);
   await refund('r');
+  assert.equal(count('shipsite_events'),3);
+  assert.equal(JSON.parse(one("SELECT props FROM shipsite_events WHERE id='stripe:refund:ch:300'").props).amount_usd,2);
+});
+
+function liveRelay(t) {
+  const f=fixture(t);
+  const project='prj_c03c8ce1-1d1';
+  Object.assign(f.env,{SHIPSITE_ENVIRONMENT:'production',SHIPSITE_PROJECT_ID:project,OWNER_RELAY_SECRET:'fixture-relay',PAYMENT_WEBHOOK_SECRET:'fixture-direct',PAYMENT_SECRET_KEY:'offline',PAYMENT_PRO_PRICE_ID:'price',PAYMENT_PRO_PRODUCT_ID:'product'});
+  f.sub.livemode=true;
+  f.session.metadata.shipsite_project_id=project;
+  async function post(event,key='fixture-relay',age=0,path='relay') {
+    const url=new URL('https://local.invalid/api/pay/'+path);
+    const body=JSON.stringify(event,null,2)+'\n';
+    const ts=Math.floor(Date.now()/1000)-age;
+    const mac=createHmac('sha256',key).update(ts+'.'+body).digest('hex');
+    return handlePay(new Request(url,{method:'POST',body,headers:{'Stripe-Signature':`t=${ts},v1=${mac}`}}),f.env,url);
+  }
+  return {...f,post,project,event:{id:'evt_live',type:'checkout.session.completed',livemode:true,data:{object:f.session}}};
+}
+
+test('relay: probe and rejection paths never write',async t=>{
+  const {post,event,project,env,db}=liveRelay(t);
+  const probe={type:'shipsite.relay.probe',project};
+  const changes=()=>db.prepare('select total_changes() n').get().n;
+  const before=changes();
+  assert.equal((await post(probe)).status,204);
+  for(const args of [[probe,'fixture-direct'],[probe,undefined,301],[probe,undefined,-310],[{...probe,project:'other'}],[{...event,livemode:false}]]) assert.equal((await post(...args)).ok,false);
+  event.data.object.metadata.shipsite_project_id='other';
+  assert.equal((await post(event)).ok,false);
+  delete env.OWNER_RELAY_SECRET;
+  assert.equal((await post(probe)).ok,false);
+  assert.equal(changes(),before);
+});
+
+test('relay rollback, retry and direct replay',async t=>{
+  const {post,event,db,count}=liveRelay(t);
+  db.exec(`CREATE TRIGGER unavailable BEFORE INSERT ON shipsite_events BEGIN SELECT RAISE(ABORT,'offline'); END`);
+  assert.equal((await post(event)).status,500);
+  assert.equal(count('subscriptions'),0);
+  db.exec('DROP TRIGGER unavailable');
+  for(const args of [[event],[event],[event,'fixture-direct',0,'webhook'],[{...event,id:'second'}]]) {
+    const r=await post(...args);
+    assert.equal(r.status,200);
+    assert.equal((await r.json()).received,true);
+  }
+  assert.equal(count('shipsite_events'),1);
+});
+
+test('relay refund notifications and direct charge share one effect for a legacy subscription',async t=>{
+  const {post,event,project,resources,count}=liveRelay(t);
+  event.data.object.metadata={};
+  assert.equal((await post(event,'fixture-direct',0,'webhook')).status,200);
+  assert.equal(count('subscriptions'),1);
+  const charge={id:'ch',invoice:'inv',paid:true,customer:'cus',amount:599,amount_refunded:300,currency:'usd'};
+  resources['charges/ch']=charge;
+  const object={id:'re',charge:'ch',amount:300,currency:'usd',status:'succeeded',metadata:{shipsite_project_id:project}};
+  for (const type of ['refund.created','refund.updated']) {
+    assert.equal((await post({id:type,type,livemode:true,data:{object}})).status,200);
+    assert.equal(count('shipsite_events'),2);
+  }
+  assert.equal((await post({id:'again',type:'charge.refunded',livemode:true,data:{object:charge}},'fixture-direct',0,'webhook')).status,200);
   assert.equal(count('shipsite_events'),2);
-  assert.equal(JSON.parse(one("SELECT props FROM shipsite_events WHERE name='refund'").props).amount_usd,2);
 });
