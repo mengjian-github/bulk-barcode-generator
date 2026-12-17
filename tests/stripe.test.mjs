@@ -148,6 +148,8 @@ test('relay: probe and rejection paths never write',async t=>{
   const changes=()=>db.prepare('select total_changes() n').get().n;
   const before=changes();
   assert.equal((await post(probe)).status,204);
+  assert.equal((await post({...probe,host:"local.invalid"})).status,204);
+  assert.equal((await post({...probe,host:"other.invalid"})).status,400);
   for(const args of [[probe,'fixture-direct'],[probe,undefined,301],[probe,undefined,-310],[{...probe,project:'other'}],[{...event,livemode:false}]]) assert.equal((await post(...args)).ok,false);
   event.data.object.metadata.shipsite_project_id='other';
   assert.equal((await post(event)).ok,false);
@@ -184,4 +186,71 @@ test('relay refund notifications and direct charge share one effect for a legacy
   }
   assert.equal((await post({id:'again',type:'charge.refunded',livemode:true,data:{object:charge}},'fixture-direct',0,'webhook')).status,200);
   assert.equal(count('shipsite_events'),2);
+});
+
+for (const terminal of ['canceled','refunded']) test(`signed creation before checkout, after payment and after ${terminal}`,async t=>{
+  const {post,event,session,sub,db,one,count,resources}=liveRelay(t);
+  const order=one('SELECT * FROM billing_orders');
+  sub.metadata={...session.metadata,order_id:order.id};
+  const stripeEvent=(id,type='customer.subscription.created',object=sub)=>({id,type,livemode:true,data:{object}});
+  const direct=e=>post(e,'fixture-direct',0,'webhook');
+  const before=stripeEvent('before');
+  const originalPlan=one("SELECT plan FROM users WHERE sub='alice'").plan;
+  assert.equal((await post(before)).status,200);
+  assert.equal((await direct(before)).status,200);
+  assert.equal(one("SELECT plan FROM users WHERE sub='alice'").plan,originalPlan);
+  assert.equal(count('stripe_webhook_events'),1);
+  assert.equal(count('subscriptions'),0);
+  assert.equal(count('shipsite_events'),0);
+  assert.equal((await post(event)).status,200);
+  const state=()=>one('SELECT * FROM subscriptions');
+  const active=state();
+  assert.equal(active.status,'active');
+  assert.equal((await post(stripeEvent('after'))).status,200);
+  const reverse=stripeEvent('reverse');
+  assert.equal((await direct(reverse)).status,200);
+  assert.equal((await post(reverse)).status,200);
+  assert.equal(count('stripe_webhook_events'),4);
+  assert.deepEqual(state(),active);
+  const charge={id:'ch',invoice:'inv',paid:true,customer:'cus',amount:599,amount_refunded:599,currency:'usd',metadata:sub.metadata};
+  resources['charges/ch']=charge;
+  const stop=terminal==='canceled'?stripeEvent('stop','customer.subscription.deleted',{...sub,status:'canceled'}):stripeEvent('stop','charge.refunded',charge);
+  assert.equal((await post(stop)).status,200);
+  const ended=state();
+  assert.equal(ended.status,terminal);
+  assert.equal((await post(stripeEvent('late'))).status,200);
+  assert.equal((await post(stripeEvent('stale','customer.subscription.updated'))).status,200);
+  assert.deepEqual(state(),ended);
+  assert.equal(one("SELECT plan FROM users WHERE sub='alice'").plan,'free');
+  assert.equal(count('shipsite_events'),terminal==='canceled'?1:2);
+});
+
+test('relay creation validates ownership before recording and retries by original Stripe ID',async t=>{
+  const {post,sub,db,one,count,event,resources}=liveRelay(t);
+  const metadata=sub.metadata={...event.data.object.metadata,order_id:one('SELECT id FROM billing_orders').id};
+  const created={id:'evt_created',type:'customer.subscription.created',livemode:true,data:{object:{...sub,metadata}}};
+  const changes=()=>one('SELECT total_changes() n').n;
+  const start=changes();
+  for(const patch of [{order_id:'missing'},{user_sub:'bob'},{shipsite_project_id:'foreign'}]) {
+    assert.equal((await post({...created,data:{object:{...sub,metadata:{...metadata,...patch}}}})).status,400);
+  }
+  assert.equal((await post({...created,livemode:false})).ok,false);
+  assert.equal((await post(created,'bad')).ok,false);
+  assert.equal(changes(),start);
+  db.exec(`CREATE TRIGGER unavailable BEFORE INSERT ON stripe_webhook_events BEGIN SELECT RAISE(ABORT,'offline'); END`);
+  assert.equal((await post(created)).status,500);
+  assert.equal(count('stripe_webhook_events'),0);
+  db.exec('DROP TRIGGER unavailable');
+  assert.equal((await post(created,'fixture-direct',0,'webhook')).status,200);
+  assert.equal((await post(created)).status,200);
+  assert.equal(count('stripe_webhook_events'),1);
+  assert.equal(one('SELECT provider_event_id FROM stripe_webhook_events').provider_event_id,created.id);
+  assert.equal((await post(event)).status,200);
+  const paid=changes();
+  const wrong={...sub,metadata,customer:'wrong'};
+  assert.equal((await post({...created,id:'evt_wrong',data:{object:wrong}})).status,400);
+  const charge={id:'ch',invoice:'inv',paid:true,customer:'wrong',amount:599,amount_refunded:599,currency:'usd',metadata};
+  resources['charges/ch']=charge;
+  assert.equal((await post({id:'evt_wrong_refund',type:'charge.refunded',livemode:true,data:{object:charge}})).status,400);
+  assert.equal(changes(),paid);
 });

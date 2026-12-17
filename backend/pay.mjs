@@ -95,7 +95,7 @@ async function effectsFor(env,event) {
   if (!object?.id || event.livemode !== isLive(env) || (object.livemode != null && object.livemode !== event.livemode) ||
       (project(object) != null && project(object) !== env.SHIPSITE_PROJECT_ID)) return [];
   if (['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(event.type)) return subscriptionEffects(env,object,object,event);
-  if (event.type.startsWith('customer.subscription.')) return subscriptionEffects(env,object,null,event);
+  if (['customer.subscription.created','customer.subscription.updated','customer.subscription.deleted'].includes(event.type)) return subscriptionEffects(env,object,null,event);
   if (event.type === 'refund.created' || event.type === 'refund.updated') {
     if (object.status !== 'succeeded' || object.currency !== 'usd' || !ref(object.charge) ||
         !Number.isSafeInteger(object.amount) || object.amount <= 0) return [];
@@ -125,9 +125,10 @@ async function subscriptionEffects(env, object, session, event) {
   if (!id || !customer) return [];
   const local = await localSubscription(env,id);
   const order = session && await env.DB.prepare(`SELECT * FROM billing_orders WHERE provider='stripe' AND checkout_session_id=?`).bind(session.id).first();
-  if (session ? !order : !local) return [];
-  const buyer = order?.user_sub || local?.user_sub;
-  const tier = order?.tier_id || local?.tier_id;
+  const creation = event?.type === 'customer.subscription.created';
+  if (session ? !order : !local && !creation) return [];
+  const buyer = order?.user_sub || local?.user_sub || object.metadata?.user_sub;
+  const tier = order?.tier_id || local?.tier_id || object.metadata?.shipsite_tier_id;
   if (!buyer || !PLAN_IDS.includes(tier) || (local && local.tier_id !== tier) ||
       (order?.provider_session_id && order.provider_session_id !== session.id) ||
       (object.metadata?.order_id != null && session && object.metadata.order_id !== order.id) ||
@@ -145,6 +146,16 @@ async function subscriptionEffects(env, object, session, event) {
   if (await env.DB.prepare(`SELECT 1 FROM subscriptions WHERE provider='stripe' AND provider_customer_id=? AND user_sub<>?
     UNION ALL SELECT 1 FROM billing_customers WHERE provider='stripe' AND provider_customer_id=? AND user_sub<>?`).bind(customer,buyer,customer,buyer).first()) return [];
 
+  const orderId = object.metadata?.order_id;
+  if (!session && orderId != null) {
+    const linked = await env.DB.prepare("SELECT * FROM billing_orders WHERE provider='stripe' AND id=?").bind(orderId).first();
+    if (!linked || linked.user_sub !== buyer || linked.tier_id !== tier || !linked.checkout_session_id ||
+        (linked.provider_session_id && linked.provider_session_id !== linked.checkout_session_id) ||
+        linked.status !== (local ? 'completed' : 'pending')) return [];
+  }
+  // Creation can only acknowledge a pending order or a known subscription.
+  if (creation) return local || orderId ? null : [];
+
   // Read current state rather than replay a delayed snapshot. Deletion is terminal.
   const deleted = event?.type === 'customer.subscription.deleted';
   const sub = deleted ? object : await retrieve(env,'subscriptions',id);
@@ -159,13 +170,13 @@ async function subscriptionEffects(env, object, session, event) {
   const end = iso(sub.current_period_end ?? item?.current_period_end) || local?.current_period_end || null;
   const effects = [];
   const timestamp = now();
-  if (!local?.deleted_at && !['canceled','incomplete_expired'].includes(local?.status) &&
+  if (!local?.deleted_at && !['canceled','incomplete_expired','refunded'].includes(local?.status) &&
       (terminal || !local?.current_period_end || end >= local.current_period_end)) {
     // Optimistic guard: a concurrent change since the Stripe read must force a retry.
     // status is NOT NULL, so a stale write aborts the entire batch.
     effects.push(env.DB.prepare(`INSERT INTO subscriptions(id,user_sub,provider,provider_customer_id,provider_subscription_id,tier_id,status,current_period_start,current_period_end,cancel_at_period_end,canceled_at,deleted_at,created_at,updated_at)
       VALUES(?,?,'stripe',?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(provider,provider_subscription_id) DO UPDATE SET
-      status=CASE WHEN subscriptions.updated_at=? AND subscriptions.id=? THEN excluded.status END,
+      status=CASE WHEN subscriptions.deleted_at IS NULL AND subscriptions.updated_at=? AND subscriptions.id=? THEN excluded.status END,
       provider_customer_id=excluded.provider_customer_id,tier_id=excluded.tier_id,current_period_start=excluded.current_period_start,
       current_period_end=excluded.current_period_end,cancel_at_period_end=excluded.cancel_at_period_end,canceled_at=excluded.canceled_at,
       deleted_at=excluded.deleted_at,updated_at=excluded.updated_at`)
@@ -177,7 +188,7 @@ async function subscriptionEffects(env, object, session, event) {
     if (order) effects.push(env.DB.prepare(`UPDATE billing_orders SET status='completed',amount_usd=?,updated_at=? WHERE id=?`).bind(session.amount_total/100,timestamp,order.id));
     if (event) effects.push(record(env,'purchase',session.amount_total,tier,event.id,`stripe:purchase:${session.id}`));
   }
-  return effects;
+  return effects.length ? effects : null;
 }
 async function checkoutGrant(env, session) {
   const effects = await subscriptionEffects(env,session,session,null);
@@ -214,13 +225,20 @@ async function refundEffects(env,event,charge) {
   const prefix = `stripe:refund:${charge.id}:`;
   const props = JSON.stringify({tier:local.tier_id.split('-annual')[0],provider_event_id:event.id});
   const timestamp = now();
-  return [env.DB.prepare(`WITH balance AS (
+  const effects = [env.DB.prepare(`WITH balance AS (
     SELECT ? - COALESCE(SUM(round(json_extract(props,'$.amount_usd')*100)),0) AS cents
     FROM shipsite_events WHERE name='refund' AND substr(id,1,length(?))=?
   ) INSERT INTO shipsite_events(id,name,path,props,props_json,occurred_at,created_at)
     SELECT ?,'refund','/api/pay/webhook',json_set(?,'$.amount_usd',cents/100.0),
     json_set(?,'$.amount_usd',cents/100.0),?,? FROM balance WHERE cents>0`)
     .bind(total,prefix,prefix,prefix+total,props,props,timestamp,timestamp)];
+  if (total === charge.amount) {
+    effects.push(env.DB.prepare(`UPDATE subscriptions SET status='refunded',deleted_at=?,updated_at=?
+      WHERE id=? AND deleted_at IS NULL AND status NOT IN ('canceled','refunded','incomplete_expired')`)
+      .bind(timestamp,timestamp,local.id));
+    effects.push(env.DB.prepare(`UPDATE users SET plan=COALESCE((SELECT tier_id FROM subscriptions WHERE user_sub=? AND status IN ('active','trialing','past_due') ORDER BY updated_at DESC LIMIT 1),'free') WHERE sub=?`).bind(local.user_sub,local.user_sub));
+  }
+  return effects;
 }
 
 async function currentSubscription(env, userSub) {
@@ -331,7 +349,7 @@ export async function handlePay(request, env, url) {
     } catch { return fail('invalid_signature','Webhook signature verification failed.',400); }
     const site = env.SHIPSITE_PROJECT_ID;
     if (relay && event?.type === 'shipsite.relay.probe') {
-      return site && event.project === site && event.livemode !== false ? new Response(null,{status:204}) : fail('invalid_probe','Invalid probe.',400);
+      return site && event.project === site && (event.host === undefined || event.host === url.host) && (event.livemode === undefined || event.livemode === true) ? new Response(null,{status:204}) : fail('invalid_probe','Invalid probe.',400);
     }
     const object = event?.data?.object;
     if (typeof event?.id !== 'string' || !event.id || typeof event.type !== 'string' || !event.type || !object?.id ||
@@ -340,7 +358,9 @@ export async function handlePay(request, env, url) {
       return fail('invalid_event','Invalid Stripe event.',400);
     try {
       if (await completed(env,event.id)) return ok({received:true,duplicate:true});
-      return await commitEvent(env,event,await effectsFor(env,event));
+      const effects = await effectsFor(env,event);
+      if (relay && effects?.length === 0) return fail('invalid_event','Unverified Stripe event.',400);
+      return await commitEvent(env,event,effects ?? []);
     } catch { return fail('webhook_processing_failed','Webhook processing failed.',500); }
   }
   return null;
