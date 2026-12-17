@@ -172,7 +172,7 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 .proof-figure svg { display: block; width: 100%; height: auto; }
 .proof-figure figcaption { margin-top: 16px; color: var(--muted); }
 .faq-list { display: grid; gap: 12px; }
-.faq-list details { padding: 4px 20px; border-radius: var(--radius); background: var(--teal-soft); }
+.faq-list details { border-block: 0; padding: 4px 20px; border-radius: var(--radius); background: var(--teal-soft); }
 .faq-list summary { min-height: 52px; display: flex; align-items: center; color: var(--ink-strong); font-weight: 800; cursor: pointer; }
 .faq-list details p { margin: 0 0 20px; color: var(--muted); }
 
