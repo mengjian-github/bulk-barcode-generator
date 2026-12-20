@@ -1,4 +1,6 @@
-import { activeSubscription, bodyOf, canonicalTier, clean, currentUser, fail, id, isUser, json, now, ok, period, PLANS, planResponse, planTier, requireUser, sha256 } from "./utils.mjs";
+import { handleEvents } from "./events.mjs";
+import * as utils from "./utils.mjs";
+const { activeSubscription, bodyOf, canonicalTier, clean, currentUser, fail, id, isUser, json, now, ok, period, PLANS, planResponse, planTier, requireUser, sha256 } = utils;
 
 async function member(env, workspaceId, user) {
   return env.DB.prepare(`SELECT * FROM shipsite_workspace_members WHERE workspace_id=? AND user_id=? AND status='active'`).bind(workspaceId, user.id).first();
@@ -133,18 +135,6 @@ export async function handleContactAndEvents(request, env, path) {
     await env.DB.prepare("INSERT INTO shipsite_contacts(id,name,email,message,status,request_hash,created_at) VALUES(?,?,?,?,'received',?,?)").bind(contactId, name, email, message, visitorHash, now()).run();
     return ok({ contactId, received: true, message: "Your message was stored. We will reply by email." });
   }
-  if (path === "/api/_site/events" && request.method === "POST") {
-    const body = await bodyOf(request);
-    const name = clean(body?.name, 40);
-    if (["purchase", "refund", "checkout_started", "checkout_completed"].includes(name)) return fail(400, "reserved_event", "This event can only be recorded by the payment server.");
-    if (!/^[a-z][a-z0-9_]{1,39}$/.test(name) || !body?.props || typeof body.props !== "object" || Array.isArray(body.props)) return fail(400, "validation_failed", "Event name and props are required.");
-    const safeProps = {};
-    for (const [key, value] of Object.entries(body.props).slice(0, 20)) {
-      if (["string", "number", "boolean"].includes(typeof value) && String(value).length <= 200) safeProps[clean(key, 50)] = value;
-    }
-    const sid = typeof body.sid === "string" && /^[a-f0-9]{16}$/.test(body.sid) ? body.sid : "";
-    await env.DB.prepare("INSERT INTO shipsite_events(id,name,path,props,occurred_at,sid) VALUES(?,?,?,?,?,?)").bind(id("evt"), name, clean(body.path, 500) || "/", JSON.stringify(safeProps), now(), sid || null).run();
-    return json({ ok: true }, 202);
-  }
+  if (path === "/api/_site/events" && request.method === "POST") return handleEvents(request, env);
   return null;
 }

@@ -189,6 +189,7 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean;
   const path = options.path || w.location.pathname || "/";
   if (name.startsWith("sample_share_") && (!mayLink() || !visitId())) return;
   const body: Props = { ...props };
+  delete body.site_version_id;
   // Older callers can still supply their own ids. Strip these before
   // sending an anonymous count to either the site or an analytics vendor.
   if (!mayLink()) {
@@ -198,7 +199,8 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean;
   } else if (/^(?:task_|cta_click$|paywall_shown$|price_view$|export$)/.test(name) && !body.attempt_id) body.attempt_id = attemptId();
   // Mirror the platform exclusion contract. Never forward QA run ids.
   const marked = (v: unknown) => v === 1 || v === true || (typeof v === "string" && /^(1|true)$/i.test(v.trim()));
-  if (automated() || marked(body.probe) || marked(body.synthetic) || marked(body.test)
+  if (automated() || [body.self_test, body.own_or_test, body.ownOrTest, body.is_test, body.qa_probe].some(marked)
+    || marked(body.probe) || marked(body.synthetic) || marked(body.test)
     || body.livemode === false || body.livemode === 0 || /^(false|0)$/i.test(String(body.livemode).trim())
     || /^(test|sandbox)$/i.test(String(body.mode).trim()) || /^(probe|smoke|deploy_probe)_/i.test(name)
     || [body.test_run_id,body.testRunId].some(value => typeof value === "string" && value.trim())) body.probe = 1;
@@ -223,7 +225,14 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean;
   const ref = sid && w.__shipsiteFunnel?.ref;
   const firstParty = name === "page_view" && sid && typeof ref === "string" && /^[0-9a-f]{16}$/.test(ref)
     ? { ...body, ref } : body;
-  const payload = JSON.stringify({ name, path, props: firstParty, sid });
+  // Capture the build that rendered this page, including an old tab after a release.
+  // Only the site's own endpoint receives this marker. It is never a visit id.
+  let version: unknown;
+  try { version = process.env.NEXT_PUBLIC_SHIPSITE_VERSION_ID; } catch { /* static bundles without process */ }
+  if (!version) version = w.document?.querySelector?.('meta[name="shipsite-version"]')?.content;
+  const tagged = typeof version === "string" && /^ver_[a-zA-Z0-9_.-]{1,124}$/.test(version)
+    ? { ...firstParty, site_version_id: version } : firstParty;
+  const payload = JSON.stringify({ name, path, props: tagged, sid });
   kitSending = true;
   try {
     try {
@@ -268,7 +277,7 @@ export function pageView(): void {
   const navigation = w.performance?.getEntriesByType?.("navigation")?.[0] as { type?: string } | undefined;
   const first = !(w.__shipsitePageViews > 0);
   w.__shipsitePageViews = (w.__shipsitePageViews || 0) + 1;
-  if (first && host !== w.location.hostname && navigation?.type !== "reload") {
+  if (first && host !== w.location.hostname && navigation?.type !== "reload" && navigation?.type !== "back_forward") {
     props.entrance = true;
     if (host) props.referrer = host;
     const query = new URLSearchParams(w.location.search);
@@ -284,6 +293,14 @@ export function pageView(): void {
   // navigation happens during the usual own-helper detection delay.
   if (measurementMode === "session") track("page_view", props, { kit: true });
   else trackSeen("page_view", props);
+  // A return parameter is only a browser observation. Never accept a paid
+  // status or a payment identifier here. Don't replay it on refresh.
+  if (first && navigation?.type !== "reload" && navigation?.type !== "back_forward") {
+    const returns = new URLSearchParams(w.location.search).getAll("checkout");
+    if (returns.length === 1 && /^(cancelled|canceled|failed)$/.test(returns[0]!)) {
+      track(returns[0] === "failed" ? "checkout_failure_return" : "checkout_cancel_return", {}, { kit: true });
+    }
+  }
   delete w.__shipsitePricingVisible;
   const path = w.location.pathname;
   if (/^\/(?:pricing|plans)\/?$/.test(path) && mayReport()) {
