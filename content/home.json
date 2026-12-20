@@ -22,18 +22,30 @@
       "steps": [
         {
           "body": "Paste Excel data or use CSV import with one barcode value per row. Add a second column when a product name or other display text should appear beside the bars.",
+          "outcome": "1 barcode value per row",
+          "rule": "CSV import",
+          "stage": "input",
           "title": "Add the list"
         },
         {
           "body": "Row validation identifies the original line number, the failed rule and what can still proceed. Correct invalid rows without losing the valid work around them.",
+          "outcome": "original line number + failed rule",
+          "rule": "row validation",
+          "stage": "validate",
           "title": "Check every row"
         },
         {
           "body": "Compare each barcode, its display text and its original row number with the spreadsheet. This makes omissions, unintended duplicates and sequence changes visible before export.",
+          "outcome": "visible before export",
+          "rule": "batch review",
+          "stage": "review",
           "title": "Review the batch"
         },
         {
           "body": "Generate creates a result for every valid input while retaining the source sequence. Confirm the valid-row count and order before choosing the files you need.",
+          "outcome": "valid-row count and order",
+          "rule": "generate",
+          "stage": "generate",
           "title": "Generate the results"
         }
       ],
@@ -59,7 +71,7 @@
       "title": "Excel to bulk barcodes: a worked example"
     },
     {
-      "body": "Paste a column of ISBN-13 values into the generator — hyphens and spaces are optional, so `978-1-234-56789-7` and `9781234567897` are read as the same number. If your list carries a second column of book titles, use it as the display text that prints beside the bars. Choose the EAN-13 format and generate: checksum validation flags every invalid ISBN with its original row number and the rule it broke, so the valid rows around it still finish. Export the batch exactly like the rest of the tool — PNG, SVG, a ZIP of the whole set or a print-ready PDF — in the order your rows were pasted.",
+      "body": "Paste a column of ISBN-13 values into the generator — hyphens and spaces are optional, so `978-1-234-56789-7` and `9781234567897` are read as the same number. If your list carries a second column of book titles, use it as the display text that prints beside the bars. Choose the EAN-13 format and generate: the same setting applies to every row of the batch, so the valid rows around it still finish. Export the batch exactly like the rest of the tool — PNG, SVG, a ZIP of the whole set or a print-ready PDF — in the order your rows were pasted.",
       "eyebrow": "For books",
       "id": "isbn-books",
       "items": [
