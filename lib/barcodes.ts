@@ -19,24 +19,27 @@ const checksum = (digits: string) => {
 
 export function normalizeBarcodeValue(raw: string, format: BarcodeFormat): PreparedRow["value"] {
   // Spaces and hyphens are data in Code 128. Retail identifiers are
-  // validated as digits below, never repaired by deleting characters.
-  return raw;
+  // validated as digits below, never repaired by deleting characters —
+  // except EAN-13, where the printed grouping of an ISBN (978-1-234-…)
+  // is separators around the digits, not part of the number.
+  return format === "ean13" ? raw.replace(/[\s-]+/g, "") : raw;
 }
 
 export function validateBarcode(value: string, format: BarcodeFormat): { value: string; errors: string[] } {
   const normalized = normalizeBarcodeValue(value, format);
+  const display = format === "ean13" ? String(value).trim() : normalized;
   const errors: string[] = [];
   if (format === "code128") {
     if (!normalized.trim()) errors.push("Code 128 requires a value.");
     else if (!/^[\x20-\x7E]+$/.test(normalized)) errors.push("Code 128 accepts printable ASCII characters only.");
     return { value: normalized, errors };
   }
-  if (!/^\d+$/.test(normalized)) return { value: normalized, errors: [`${format === "ean13" ? "EAN-13" : "UPC-A"} accepts digits only.`] };
+  if (!/^\d+$/.test(normalized)) return { value: display, errors: [`${format === "ean13" ? "EAN-13" : "UPC-A"} accepts digits only.`] };
   const target = format === "ean13" ? 13 : 12;
-  if (![target - 1, target].includes(normalized.length)) return { value: normalized, errors: [`Enter ${target - 1} digits to calculate the check digit, or ${target} digits including it.`] };
+  if (![target - 1, target].includes(normalized.length)) return { value: display, errors: [`Enter ${target - 1} digits to calculate the check digit, or ${target} digits including it.`] };
   if (normalized.length === target - 1) return { value: normalized + checksum(normalized), errors };
   if (checksum(normalized.slice(0, -1)) !== normalized.at(-1)) errors.push("The check digit is incorrect. Remove it to have the correct digit calculated.");
-  return { value: normalized, errors };
+  return { value: display, errors };
 }
 
 export function prepareRows(source: string[][], format: BarcodeFormat): PreparedRow[] {
