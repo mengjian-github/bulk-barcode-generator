@@ -1,0 +1,89 @@
+{
+  "eyebrow": "Book barcodes",
+  "h1": "Barcode Creator for Books: Bookland EAN-13 from an ISBN List",
+  "heroText": "Paste an ISBN-13 list from Excel or CSV and get one valid Bookland EAN-13 barcode per row: 978 and 979 prefixes, ISBN-10 to ISBN-13 conversion, a check digit and a plain reason for every row that fails. Print checks cover bar height, quiet zone and module width for common book trim sizes, and every batch downloads as PNG, SVG, ZIP or a print-ready PDF.",
+  "ctas": [
+    { "label": "Open the bulk generator", "href": "/", "primary": true }
+  ],
+  "sections": [
+    {
+      "id": "bookland-ean-13",
+      "title": "Bookland EAN-13 for self-published books",
+      "body": "A book barcode is an EAN-13 barcode that starts with 978 or 979. GS1 gives those two prefixes to books and related publications, which is why the trade calls them Bookland. Your ISBN-13 already contains the prefix, so the barcode is that number rendered as EAN-13, and no separate UPC is needed for books sold through bookstores and wholesalers. Self-published authors buy one ISBN per edition and print the barcode on the back cover; the generator keeps the 978/979 prefix in every row, checks the twelfth digit, and never changes the number you pasted.",
+      "items": [
+        { "title": "978 and 979 prefixes", "body": "Both Bookland prefixes begin with 978. 979 followed by 895 also exists, and a row outside those ranges is reported before anything is generated." },
+        { "title": "One edition, one ISBN", "body": "Each row keeps its own ISBN, so a hardcover, paperback and ebook edition in the same list each get their own barcode and their own file." },
+        { "title": "No invented numbers", "body": "The tool never invents a number for a row that fails: it tells you the rule that failed, and the valid rows around it still generate." }
+      ]
+    },
+    {
+      "id": "bulk-paste",
+      "title": "Paste an ISBN-13 list and get one barcode per row",
+      "body": "Copy a column of ISBN-13 values out of Excel or drop the CSV straight onto the generator. The EAN-13 mode takes one value per row, keeps the original row number next to every barcode, and shows each row's own check digit before you export. Rows that pass become barcodes in the same order they were pasted; the original row number stays visible from validation through export, so a label on paper can be traced back to the line in your spreadsheet.",
+      "steps": [
+        { "title": "Paste the list", "body": "Copy the ISBN column from Excel, or upload the CSV file. The generator reads one value per row and keeps your original line numbers." },
+        { "title": "Check the EAN-13 rows", "body": "Each row shows its prefix, its computed check digit and a pass or fail reason, so you can fix a typo before generating anything." },
+        { "title": "Generate and export", "body": "Valid rows render as Bookland EAN-13 barcodes in pasted order, ready to download or print." }
+      ]
+    },
+    {
+      "id": "isbn-conversion",
+      "title": "ISBN-10 to ISBN-13 conversion and check digits",
+      "body": "Older lists often still hold ISBN-10 values. The generator converts an ISBN-10 to its ISBN-13 form by prefixing 978, recalculating the check digit, and keeping the same title identifier in the middle. An ISBN-13 row is verified instead: the first twelve digits are multiplied alternately by 1 and 3, summed, and the check digit is the value that makes the total a multiple of 10. When a row fails, the page names the rule, for example a wrong check digit or a prefix outside Bookland, so you know exactly what to correct in the spreadsheet.",
+      "table": {
+        "caption": "Which rows pass and which fail",
+        "columns": ["Row value", "What the generator does", "Result"],
+        "rows": [
+          { "cells": ["9781234567890 with a correct check digit", "Keeps the value, renders EAN-13", "Pass"] },
+          { "cells": ["ISBN-10 such as 0306406152", "Converts to 978 + identifier, recalculates the check digit", "Pass"] },
+          { "cells": ["A value whose check digit is off by one", "Reports the failed rule and the expected digit", "Fail"] },
+          { "cells": ["A value that starts outside 978/979", "Reports a prefix outside Bookland before generating", "Fail"] },
+          { "cells": ["A row with too few or too many digits", "Reports the length rule for that row", "Fail"] }
+        ]
+      }
+    },
+    {
+      "id": "print-checks",
+      "title": "Printing checks for book trim sizes",
+      "body": "Book barcodes are printed on the back cover and scanned at a checkout desk, so three measurements matter: bar height, the quiet zone around the symbol, and the module width of a single bar. The generator checks all three against the trim size you pick, and flags a symbol that would fall below a reliable scan size before you send the file to a printer.",
+      "items": [
+        { "title": "Bar height", "body": "A Bookland symbol keeps at least 20.6 mm of bar height for the 13-digit format; shorter bars scan less reliably at a counter." },
+        { "title": "Quiet zone", "body": "The blank margin on the left and right of the symbol stays at least nine modules wide, so a cover design never crowds the bars." },
+        { "title": "Module width", "body": "One module is the width of the narrowest bar. The check scales it to the trim size you choose, so a 4 x 6 inch cover and a 5.5 x 8.5 inch cover both keep a readable symbol." }
+      ]
+    },
+    {
+      "id": "exports",
+      "title": "Download PNG, SVG, ZIP or print-ready PDF",
+      "body": "Every batch exports in the formats a print shop asks for. PNG suits a quick proof, SVG keeps the bars vector-crisp at any size, ZIP packages the whole batch with one file per row, and the print-ready PDF lays the barcodes out for the trim size you selected. Files download in the order your rows were pasted, so the batch you checked on screen is the batch you print.",
+      "items": [
+        { "title": "PNG", "body": "One image per row at a fixed resolution, named with its original row number." },
+        { "title": "SVG", "body": "Vector output that stays sharp when the printer scales it to the cover size." },
+        { "title": "ZIP", "body": "The whole batch in one archive, one file per row, in pasted order." },
+        { "title": "Print-ready PDF", "body": "Barcodes arranged for your chosen book trim size, ready to place on the back cover." }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "What is a Bookland EAN-13 barcode?",
+      "answer": "It is an EAN-13 barcode whose number starts with 978 or 979, the prefixes GS1 reserves for books and related publications. The number is the book's ISBN-13, so one barcode identifies one edition."
+    },
+    {
+      "question": "Can I paste ISBN-10 values from an old spreadsheet?",
+      "answer": "Yes. The generator converts an ISBN-10 to ISBN-13 by adding the 978 prefix and recalculating the check digit, and tells you the converted value for each row."
+    },
+    {
+      "question": "Why did one of my rows fail validation?",
+      "answer": "Each failing row names the rule it broke: a wrong check digit, a prefix outside 978/979, or a value with the wrong number of digits. Fix that cell in your spreadsheet and paste again; the valid rows around it already generated."
+    },
+    {
+      "question": "How big should the barcode be on a book cover?",
+      "answer": "Keep at least 20.6 mm of bar height, a quiet zone of nine modules on each side, and a module wide enough for your trim size. The generator checks all three for the trim size you select."
+    },
+    {
+      "question": "Which files can I download for my printer?",
+      "answer": "PNG, SVG, ZIP for the whole batch, and a print-ready PDF laid out for your chosen book trim size. Every download keeps the original row order."
+    }
+  ]
+}

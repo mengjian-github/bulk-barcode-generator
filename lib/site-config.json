@@ -102,6 +102,34 @@
       "lastModified": "2026-12-14"
     },
     {
+      "path": "/barcode-creator-for-books/",
+      "contentKey": "books-barcode",
+      "title": "Barcode Creator for Books — Bookland EAN-13 from an ISBN List",
+      "description": "Create book barcodes from an ISBN-13 list: Bookland EAN-13 from 978/979, ISBN-10 conversion, row validation, print checks and PNG, SVG, ZIP or print-ready PDF downloads.",
+      "index": true,
+      "canonical": "/barcode-creator-for-books/",
+      "navLabel": "Book Barcode Creator",
+      "role": "tool_variant",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/barcode-creator-for-books/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "ccb0c102d5e6fc44ae3b285ed019d95f97f32f90624f04c39f23a767291f632f",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:880e603a5a7dacaec98b7db0c0cdc1e0ab479bbd4870dada1141cdfebcec9d32",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-16"
+    },
+    {
       "path": "/about/",
       "contentKey": "about",
       "title": "About Bulk Barcode Generator",
@@ -1296,10 +1324,8 @@
           "label": "Pricing",
           "href": "/pricing/"
         },
-        {
-          "label": "Testing Methodology",
-          "href": "/methodology/"
-        }
+        { "label": "Testing Methodology", "href": "/methodology/" },
+          { "label": "Book Barcode Creator", "href": "/barcode-creator-for-books/" }
       ]
     },
     {
