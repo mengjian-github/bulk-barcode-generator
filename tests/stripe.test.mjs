@@ -133,7 +133,7 @@ function liveRelay(t) {
   f.sub.livemode=true;
   f.session.metadata.shipsite_project_id=project;
   async function post(event,key='fixture-relay',age=0,path='relay') {
-    const url=new URL('https://local.invalid/api/pay/'+path);
+    const url=new URL('https://bulk-barcode-generator.net/api/pay/'+path);
     const body=JSON.stringify(event,null,2)+'\n';
     const ts=Math.floor(Date.now()/1000)-age;
     const mac=createHmac('sha256',key).update(ts+'.'+body).digest('hex');
@@ -144,12 +144,13 @@ function liveRelay(t) {
 
 test('relay: probe and rejection paths never write',async t=>{
   const {post,event,project,env,db}=liveRelay(t);
-  const probe={type:'shipsite.relay.probe',project};
+  const probe={type:'shipsite.relay.probe',project,host:'bulk-barcode-generator.net'};
   const changes=()=>db.prepare('select total_changes() n').get().n;
   const before=changes();
   assert.equal((await post(probe)).status,204);
-  assert.equal((await post({...probe,host:"local.invalid"})).status,204);
-  assert.equal((await post({...probe,host:"other.invalid"})).status,400);
+  assert.equal((await post({...probe,host:"bulk-barcode-generator.net"})).status,204);
+  assert.equal((await post({...probe,host:"other.invalid"})).status,403);
+  assert.equal((await post({...probe,host:"bulk-barcode-generator.net",project:"other"})).status,403);
   for(const args of [[probe,'fixture-direct'],[probe,undefined,301],[probe,undefined,-310],[{...probe,project:'other'}],[{...event,livemode:false}]]) assert.equal((await post(...args)).ok,false);
   event.data.object.metadata.shipsite_project_id='other';
   assert.equal((await post(event)).ok,false);

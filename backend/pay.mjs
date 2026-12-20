@@ -350,7 +350,9 @@ export async function handlePay(request, env, url) {
     } catch { return fail('invalid_signature','Webhook signature verification failed.',400); }
     const site = env.SHIPSITE_PROJECT_ID;
     if (relay && event?.type === 'shipsite.relay.probe') {
-      return site && event.project === site && (event.host === undefined || event.host === url.host) && (event.livemode === undefined || event.livemode === true) ? new Response(null,{status:204}) : fail('invalid_probe','Invalid probe.',400);
+      const verified = 'bulk-barcode-generator.net';
+      const ok204 = site && event.project === site && event.host === verified && url.hostname === verified && (event.livemode === undefined || event.livemode === true);
+      return ok204 ? new Response(null,{status:204,headers:{"X-Shipsite-Relay-Host":verified}}) : fail('invalid_probe','Invalid probe.',403);
     }
     const object = event?.data?.object;
     if (typeof event?.id !== 'string' || !event.id || typeof event.type !== 'string' || !event.type || !object?.id ||
