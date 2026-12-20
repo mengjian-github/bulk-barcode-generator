@@ -1,3 +1,4 @@
+import { versionProps } from "./event-props.mjs";
 import { currentUser, fail, json, now, ok, uid, wantsHtml } from "./utils.mjs";
 
 export const PRICES = { pro: 599, "pro-annual": 5990, team: 999, "team-annual": 9990 };
@@ -74,7 +75,7 @@ function compatible(env, object, tier, buyer) {
     (meta.user_sub == null || meta.user_sub === buyer);
 }
 function record(env, name, cents, tier, eventId, source) {
-  const props = JSON.stringify({ amount_usd: cents / 100, tier: tier.split('-annual')[0], provider_event_id: eventId });
+  const props = JSON.stringify({ ...versionProps(env.SHIPSITE_EVENT_VERSION), amount_usd: cents / 100, tier: tier.split('-annual')[0], provider_event_id: eventId });
   const timestamp = now();
   return env.DB.prepare(`INSERT INTO shipsite_events(id,name,path,props,props_json,occurred_at,created_at)
     SELECT ?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM shipsite_events WHERE id=? OR
@@ -223,7 +224,7 @@ async function refundEffects(env,event,charge) {
   // Both event families report the same cumulative charge. Subtract already
   // recorded dollars inside the batch, including legacy partial refund rows.
   const prefix = `stripe:refund:${charge.id}:`;
-  const props = JSON.stringify({tier:local.tier_id.split('-annual')[0],provider_event_id:event.id});
+  const props = JSON.stringify({...versionProps(env.SHIPSITE_EVENT_VERSION),tier:local.tier_id.split('-annual')[0],provider_event_id:event.id});
   const timestamp = now();
   const effects = [env.DB.prepare(`WITH balance AS (
     SELECT ? - COALESCE(SUM(round(json_extract(props,'$.amount_usd')*100)),0) AS cents

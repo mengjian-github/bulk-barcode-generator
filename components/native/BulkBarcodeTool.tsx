@@ -157,25 +157,28 @@ export function BulkBarcodeTool({ language = "en" }: { language?: string; string
     setExportState("");
   }
 
+  function operationError(cause: unknown, fallback: string) {
+    return cause instanceof Error && (cause.name === "ChunkLoadError" || /loading chunk|failed to load chunk|dynamically imported module|importing a module script|dynamic import/i.test(cause.message))
+      ? strings.resourceError : fallback;
+  }
+
   async function onFile(file?: File) {
     if (!file) return;
     const current = ++revision.current;
-    setFormatIssues([]);
-    setResult([]);
+    if (phase === "working") setPhase("idle");
     setError("");
-    setPhase("idle");
     try {
       const text = rowsAsCsv(await parseSpreadsheet(file));
       if (revision.current !== current) return;
+      setFormatIssues([]);
+      setPhase("idle");
       setRowsText(text);
       setFileName(file.name);
       setResult([]);
       setExportState("");
-    } catch {
+    } catch (cause) {
       if (revision.current !== current) return;
-      setExportState("");
-      setError(strings.fileError);
-      setPhase("error");
+      setError(operationError(cause, strings.fileError));
     }
   }
 
@@ -242,14 +245,19 @@ export function BulkBarcodeTool({ language = "en" }: { language?: string; string
       else if (exportFormat === "zip") await exportZip(labels);
       else await exportPdf(labels);
       setExportState(fill(strings.exportDone, { format: strings.exports[exportFormat] }));
-    } catch {
-      setExportState(strings.exportError);
+    } catch (cause) {
+      setExportState(operationError(cause, strings.exportError));
     } finally { setExporting(false); }
   }
 
   async function downloadErrors() {
-    const { errorReportCsv } = await import("@/lib/barcode-exports");
-    download(new Blob([errorReportCsv(invalidRows)], { type: "text/csv;charset=utf-8" }), "barcode-error-report.csv");
+    setError("");
+    try {
+      const { errorReportCsv } = await import("@/lib/barcode-exports");
+      download(new Blob([errorReportCsv(invalidRows)], { type: "text/csv;charset=utf-8" }), "barcode-error-report.csv");
+    } catch (cause) {
+      setError(operationError(cause, strings.exportError));
+    }
   }
 
   function clearBatch() {

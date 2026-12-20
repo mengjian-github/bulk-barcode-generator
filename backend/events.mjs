@@ -1,3 +1,4 @@
+import { browserProps, optedOut } from "./event-props.mjs";
 import { bodyOf, fail, json, now, ok, uid } from "./utils.mjs";
 export async function handleEvents(request,env){
  if(request.method==="GET"){
@@ -8,16 +9,16 @@ export async function handleEvents(request,env){
   return ok({batches_last_7_days:batches});
  }
  if(request.method!=="POST")return fail("method_not_allowed","POST is required.");
+ if(optedOut(request)) return ok({recorded:false});
  let body;try{body=await request.json();}catch{return fail("invalid_json","Invalid JSON.",400);}
- const allowed=new Set(["visit","page_view","checkout_opened","task_start","task_complete","task_error","page_leave","session_start","session_end","price_view","paywall_shown","cta_click","first_paid_use"]);const name=String(body.name||body.event_name||"");if(!allowed.has(name))return fail("invalid_event","Unknown event.",400);
+ const allowed=new Set(["visit","page_view","checkout_opened","task_start","task_complete","task_error","page_leave","session_start","session_end","price_view","paywall_shown","cta_click","first_paid_use"]);const name=String(body?.name||body?.event_name||"");if(!allowed.has(name))return fail("invalid_event","Unknown event.",400);
  const requestOrigin=new URL(request.url).origin;let path="/";try{const parsed=new URL(body.path||"/",requestOrigin);if(parsed.origin!==requestOrigin)return fail("invalid_path","Path must be same-origin.",400);path=parsed.pathname;}catch{return fail("invalid_path","Invalid path.",400);}
- const props=body.props&&typeof body.props==="object"?body.props:{};const sid=typeof body.sid==="string"?body.sid:"";
- const aggregate=Boolean(sid);const safe={};for(const key of ["tier","plan","operation","capability","reason","where","moment","offer","retry","attempt_id"]){if(props[key]!==undefined)safe[key]=String(props[key]).slice(0,120);}if(!aggregate)delete safe.attempt_id;
- if(name==="page_view" && props.entrance===true) safe.entrance=true;
+ const props=body.props&&typeof body.props==="object"?body.props:{};
+ const safe=browserProps(name,props);
  // Keep QA rows readable without counting them as visitor activity.
  if(props.probe===1 || request.headers.get("x-shipsite-probe")==="1" || request.headers.has("x-shipsite-qa-visit")) safe.probe=1;
  const ts=now();
- await env.DB.prepare("INSERT INTO shipsite_events(id,name,path,props,occurred_at,sid,created_at) VALUES(?,?,?,?,?,?,?)").bind(uid("event"),name,path,JSON.stringify(safe),ts,aggregate?sid:null,ts).run();
+ await env.DB.prepare("INSERT INTO shipsite_events(id,name,path,props,occurred_at,sid,created_at) VALUES(?,?,?,?,?,?,?)").bind(uid("event"),name,path,JSON.stringify(safe),ts,null,ts).run();
  if(safe.probe===1) return ok({recorded:true});
- const date=ts.slice(0,10);await env.DB.prepare(`INSERT INTO owner_analytics_aggregates(event_date,event_name,session_count,event_count,amount_usd,updated_at) VALUES(?,?,?,1,0,?) ON CONFLICT(event_date,event_name) DO UPDATE SET session_count=session_count+excluded.session_count,event_count=event_count+1,updated_at=excluded.updated_at`).bind(date,name,aggregate?1:0,ts).run();return ok({recorded:true});
+ const date=ts.slice(0,10);await env.DB.prepare(`INSERT INTO owner_analytics_aggregates(event_date,event_name,session_count,event_count,amount_usd,updated_at) VALUES(?,?,?,1,0,?) ON CONFLICT(event_date,event_name) DO UPDATE SET session_count=session_count+excluded.session_count,event_count=event_count+1,updated_at=excluded.updated_at`).bind(date,name,0,ts).run();return ok({recorded:true});
 }
