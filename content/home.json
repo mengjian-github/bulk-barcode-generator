@@ -59,6 +59,26 @@
       "title": "Excel to bulk barcodes: a worked example"
     },
     {
+      "body": "Paste a column of ISBN-13 values into the generator — hyphens and spaces are optional, so `978-1-234-56789-7` and `9781234567897` are read as the same number. If your list carries a second column of book titles, use it as the display text that prints beside the bars. Choose the EAN-13 format and generate: checksum validation flags every invalid ISBN with its original row number and the rule it broke, so the valid rows around it still finish. Export the batch exactly like the rest of the tool — PNG, SVG, a ZIP of the whole set or a print-ready PDF — in the order your rows were pasted.",
+      "eyebrow": "For books",
+      "id": "isbn-books",
+      "items": [
+        {
+          "body": "Copy the ISBN column from your book list; the optional second column supplies the title shown beside each barcode. Grouping hyphens and spaces are optional in EAN-13 mode.",
+          "title": "Paste the ISBN column"
+        },
+        {
+          "body": "Checksum validation checks each ISBN-13 and flags the invalid ones with their original row numbers and the rule they broke, so valid rows still finish.",
+          "title": "Flag invalid ISBNs by row"
+        },
+        {
+          "body": "Generate the batch, then export PNG, SVG, ZIP or a print-ready PDF exactly like the rest of the tool, in the order your rows were pasted.",
+          "title": "Generate and export"
+        }
+      ],
+      "title": "Batch ISBN barcodes for your book list"
+    },
+    {
       "body": "Choose the identifier rules your workflow already uses. The free allowance covers complete batches, including checking and export, rather than a demonstration result.",
       "id": "formats-and-limits",
       "items": [

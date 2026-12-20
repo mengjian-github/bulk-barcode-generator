@@ -58,6 +58,7 @@ export type PageVideo = { src: string; title: string };
 
 export type PageSection = {
   id: string;
+  eyebrow?: string;
   title: string;
   body: string;
   items?: { title: string; body: string; product?: string; ctaAction?: "open_generator" | "checkout"; cadence?: string }[];
@@ -181,6 +182,7 @@ export function sanitizePageContent(page: PageContent): PageContent {
     heroText: sanitizeProse(page.heroText),
     sections: (page.sections ?? []).map((section) => ({
       ...section,
+      eyebrow: section.eyebrow ? sanitizeHeading(section.eyebrow) : section.eyebrow,
       title: sanitizeHeading(section.title) || "Overview",
       body: sanitizeProse(section.body),
       items: section.items?.map((item) => ({ ...item, title: sanitizeHeading(item.title), body: sanitizeProse(item.body) })),
