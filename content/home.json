@@ -56,7 +56,7 @@
       "id": "excel-worked-example",
       "items": [
         {
-          "body": "For this example, the spreadsheet rows are `SKU-0001` with `Blue bottle`, `SKU-0002` with `Green bottle`, and `SKU-0003` with `Replacement cap`. Format the value column as text in Excel before copying so the identifiers stay unchanged.",
+          "body": "For this example, the spreadsheet rows are `SKU-0001` with `Blue bottle`, `SKU-0002` with `Green bottle`, and `SKU-0003` with `Replacement cap`. Format the value column as text in Excel before copying so the identifiers stay unchanged. The [worked example guide](/barcode-creator-for-books/) walks through the same flow for ISBN lists.",
           "title": "1. Copy the spreadsheet rows"
         },
         {
