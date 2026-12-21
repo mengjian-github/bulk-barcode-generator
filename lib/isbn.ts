@@ -23,21 +23,29 @@ const sumWeighted = (digits: string, firstWeight: number): number => {
 /** The digit (0-9) that makes an EAN-13's first twelve digits total a multiple of 10. */
 export const ean13CheckDigit = (firstTwelve: string): number => (10 - (sumWeighted(firstTwelve, 1) % 10)) % 10;
 
-/** The character (0-9 or X) that makes an ISBN-10's first nine digits total a multiple of 11. */
+/** The character (0-9 or X) that makes an ISBN-10's first nine digits total a
+ *  multiple of 11. The first nine digits carry the descending weights
+ *  10, 9, 8, 7, 6, 5, 4, 3, 2 — never the alternating 1/3 weights an EAN-13
+ *  uses — and the character that closes the sum is 10 mod 11 (written X). */
 export const isbn10CheckCharacter = (firstNine: string): string => {
-  const remainder = sumWeighted(firstNine, 10) % 11;
-  const value = (11 - remainder) % 11;
-  return value === 10 ? "X" : String(value);
+  let sum = 0;
+  for (let index = 0; index < firstNine.length; index += 1) {
+    sum += Number(firstNine[index]) * (10 - index);
+  }
+  return String((11 - (sum % 11)) % 11).replace("10", "X");
+};
+
+/** True when a cleaned ten-character ISBN-10 closes: the last character equals
+ *  the one `isbn10CheckCharacter` derives from the first nine digits. The
+ *  comparison runs on the computed value, so a wrong check character is a
+ *  rejection whatever its shape. */
+const validIsbn10 = (digits: string): boolean => {
+  if (!/^\d{9}[\dX]$/.test(digits)) return false;
+  const expected = isbn10CheckCharacter(digits.slice(0, 9));
+  return digits[9] === expected;
 };
 
 export const isBookPrefix = (ean13: string): boolean => /^97[89]/.test(ean13);
-
-const validIsbn10 = (digits: string): boolean => {
-  if (!/^\d{9}[\dX]$/.test(digits)) return false;
-  const body = digits.slice(0, 9);
-  const expected = isbn10CheckCharacter(body);
-  return digits[9] === expected || (expected === "10" && digits[9] === "X");
-};
 
 /** Parse one row of the Bookland mode: an ISBN-10 (hyphens and spaces optional,
  *  a trailing X allowed) or an ISBN-13 (978/979 with a correct check digit).
