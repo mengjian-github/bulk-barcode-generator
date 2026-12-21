@@ -30,7 +30,6 @@ const en = {
     removePreset: "Remove",
     emptyAction: "Add barcode values",
     generateAction: "Generate {count} barcodes",
-    generateUnknown: "Generate barcodes",
     generationError: "This batch could not be prepared. Check the rows and try again; no batch was counted.",
     working: "Checking values and drawing barcodes…",
     progressLabel: "Batch progress",
