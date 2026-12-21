@@ -128,6 +128,7 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 .field-hint { margin: 0; color: var(--muted); font-size: 14px; }
 .tool-side { display: grid; gap: 14px; }
 .format-field, .option-field { display: grid; gap: 7px; }
+
 .format-field select, .option-field select, .option-field input { width: 100%; min-height: 46px; padding: 9px 38px 9px 12px; border: 2px solid #6c8d86; border-radius: var(--radius-control); appearance: none; background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%230e4f52' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center; color: var(--ink); }
 .option-field input { appearance: auto; padding-right: 12px; background: var(--white); }
 .file-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
@@ -557,6 +558,24 @@ main#main-content { color:var(--ink); font-size:17px; line-height:1.62 }
 
 .home-tool .options-grid { align-items:start }
 .home-tool .options-grid .option-check { display:flex; gap:10px; align-items:center; min-height:46px; align-self:start; margin-top:30px }
+
+/* ISBN mode (#isbn-tool) only — the generic bulk tool keeps the shared rules above. */
+#isbn-tool .tool-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center }
+#isbn-tool #format { padding-inline:8px 22px; font-size:16px }
+#isbn-tool .format-field:has(#show-text) { display:inline-flex; flex-direction:row; align-items:center; justify-content:center; gap:10px }
+#isbn-tool .format-field:has(#show-text) label { flex:none }
+#isbn-tool #show-text { flex:none; width:20px; height:20px; min-width:0; min-height:0; margin:0; padding:0; accent-color:var(--teal) }
+@media(max-width:720px){
+  #isbn-tool .ss-scroll { min-width:0; width:100%; overflow-x:visible; border:0; border-radius:0 }
+  #isbn-tool .ss-scroll table { min-width:0; width:100%; display:block; table-layout:auto }
+  #isbn-tool .ss-scroll caption { display:block; width:100%; table-layout:auto; text-align:left }
+  #isbn-tool .ss-scroll tbody { display:block; width:100% }
+  #isbn-tool .ss-scroll thead { position:absolute; clip-path:inset(50%); height:1px; width:1px; overflow:hidden }
+  #isbn-tool .ss-scroll tbody tr { display:grid; grid-template-columns:74px minmax(0,1fr); gap:7px; padding:12px; border:1px solid #c3d5ce; border-radius:10px; background:#fff; margin-bottom:10px }
+  #isbn-tool .ss-scroll tbody td { display:block; min-width:0; width:auto; padding:0; border:0; overflow-wrap:break-word; hyphens:none }
+  #isbn-tool .ss-scroll tbody td:first-child { overflow-wrap:anywhere }
+  #isbn-tool .ss-scroll tbody td::before { content:attr(data-label); display:block; font-weight:650; color:#143a3d }
+}
 #main-content .pricing-hero { padding-block:clamp(28px,4vw,56px) 6px }
 #main-content .pricing-hero .rich-text { text-wrap:balance }
 #main-content .pricing-plans .pricing-intro { margin:22px auto 0; text-wrap:balance; color:#384f51 }

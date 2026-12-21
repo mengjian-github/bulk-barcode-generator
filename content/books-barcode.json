@@ -9,9 +9,9 @@
     {
       "id": "bookland-ean-13",
       "title": "Bookland EAN-13 for self-published books",
-      "body": "A book barcode is an EAN-13 barcode that starts with 978 or 979. GS1 gives those two prefixes to books and related publications, which is why the trade calls them Bookland. Your ISBN-13 already contains the prefix, so the barcode is that number rendered as EAN-13, and no separate UPC is needed for books sold through bookstores and wholesalers. Self-published authors buy one ISBN per edition and print the barcode on the back cover; the generator keeps the 978/979 prefix in every row, checks the twelfth digit, and never changes the number you pasted.",
+      "body": "A book barcode is an EAN-13 barcode that starts with 978 or 979. GS1 gives those two prefixes to books and related publications, which is why the trade calls them Bookland. Your ISBN-13 already contains the prefix, so the barcode is that number rendered as EAN-13, and no separate UPC is needed for books sold through bookstores and wholesalers. Self-published authors buy one ISBN per edition and print the barcode on the back cover; the generator keeps the 978/979 prefix in every row, verifies each value in full, and never changes the number you pasted.",
       "items": [
-        { "title": "978 and 979 prefixes", "body": "Both Bookland prefixes begin with 978. 979 followed by 895 also exists, and a row outside those ranges is reported before anything is generated." },
+        { "title": "978 and 979 prefixes", "body": "The two Bookland prefixes are 978 and 979. A value that starts outside them is reported before anything is generated." },
         { "title": "One edition, one ISBN", "body": "Each row keeps its own ISBN, so a hardcover, paperback and ebook edition in the same list each get their own barcode and their own file." },
         { "title": "No invented numbers", "body": "The tool never invents a number for a row that fails: it tells you the rule that failed, and the valid rows around it still generate." }
       ]
@@ -29,7 +29,7 @@
     {
       "id": "isbn-conversion",
       "title": "ISBN-10 to ISBN-13 conversion and check digits",
-      "body": "Older lists often still hold ISBN-10 values. The generator converts an ISBN-10 to its ISBN-13 form by prefixing 978, recalculating the check digit, and keeping the same title identifier in the middle. An ISBN-13 row is verified instead: the first twelve digits are multiplied alternately by 1 and 3, summed, and the check digit is the value that makes the total a multiple of 10. When a row fails, the page names the rule, for example a wrong check digit or a prefix outside Bookland, so you know exactly what to correct in the spreadsheet.",
+      "body": "Older lists often still hold ISBN-10 values. The generator checks an ISBN-10 on its tenth position, which may be an X; only a value that passes is taken as its first nine digits with the 978 prefix, and the thirteenth and last position is recomputed for the new number, while your original input is kept in the table. An ISBN-13 row is checked on its thirteenth and last position: the first twelve digits are multiplied alternately by 1 and 3, summed, and the check digit is the value that makes the total a multiple of 10. When a row fails, the page names the rule, for example a wrong check digit or a prefix outside Bookland, so you know exactly what to correct in the spreadsheet.",
       "table": {
         "caption": "Which rows pass and which fail",
         "columns": ["Row value", "What the generator does", "Result"],
@@ -37,7 +37,7 @@
           { "cells": ["9781234567897 with a correct check digit", "Keeps the value, renders EAN-13", "Pass"] },
           { "cells": ["ISBN-10 such as 0306406152", "Converts to 9780306406157 and recalculates the check digit", "Pass"] },
           { "cells": ["ISBN-10 with a hyphen or space, such as 0-306-40615-2", "Reads it as 0306406152, converts to 9780306406157", "Pass"] },
-          { "cells": ["9781234567890, a check digit that is off by one", "Reports the failed rule and the expected digit for that row", "Fail"] },
+          { "cells": ["9781234567890, whose last digit should be 7", "Reports the failed rule and the expected digit for that row", "Fail"] },
           { "cells": ["A value that starts outside 978/979", "Reports a prefix outside Bookland before generating", "Fail"] },
           { "cells": ["A row with too few or too many digits", "Reports the length rule for that row", "Fail"] }
         ]
@@ -68,15 +68,15 @@
   "faq": [
     {
       "question": "What is a Bookland EAN-13 barcode?",
-      "answer": "It is an EAN-13 barcode whose number starts with 978 or 979, the prefixes GS1 reserves for books and related publications. The number is the book's ISBN-13, so one barcode identifies one edition."
+      "answer": "It is an EAN-13 barcode whose number starts with 978 or 979, the prefixes GS1 reserves for books and related publications. The number is the book's ISBN-13, with its check digit in the thirteenth and last position, so one barcode identifies one edition."
     },
     {
       "question": "Can I paste ISBN-10 values from an old spreadsheet?",
-      "answer": "Yes. The generator converts an ISBN-10 to ISBN-13 by adding the 978 prefix and recalculating the check digit, and tells you the converted value for each row: 0306406152 becomes 9780306406157. A trailing X is accepted, and grouping hyphens and spaces are optional."
+      "answer": "Yes. The generator checks an ISBN-10 on its tenth position (which may be an X); a value that passes is converted to ISBN-13 by adding the 978 prefix and recalculating the check digit, and the converted value is shown for each row: 0306406152 becomes 9780306406157, while your original input stays in the table. Grouping hyphens and spaces are optional."
     },
     {
       "question": "Why did one of my rows fail validation?",
-      "answer": "Each failing row names the rule it broke: a wrong check digit, a prefix outside 978/979, or a value with the wrong number of digits. Fix that cell in your spreadsheet and paste again; the valid rows around it already generated."
+      "answer": "Each failing row names the rule it broke: a wrong check digit (the last, thirteenth digit for ISBN-13; the tenth, which may be an X, for ISBN-10), a prefix outside 978/979, or a value with the wrong number of digits. Fix that cell in your spreadsheet and paste again; the valid rows around it already generated."
     },
     {
       "question": "How big should the barcode be on a book cover?",

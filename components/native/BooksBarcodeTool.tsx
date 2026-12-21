@@ -151,7 +151,10 @@ export function BooksBarcodeTool() {
       const labels = validRows.map((row) => ({ ...labelFor(row), row: row.originalRow }));
       if (exportFormat === "zip") await exportZip(labels);
       else if (exportFormat === "pdf") await exportPdf(labels);
-      else for (const label of labels) await exportFormat === "png" ? exportPng(label) : exportSvg(label);
+      else for (const label of labels) {
+        if (exportFormat === "png") await exportPng(label);
+        else exportSvg(label);
+      }
       setExportStatus(`Exported ${validRows.length} barcodes as ${exportFormat.toUpperCase()}.`);
     } catch {
       setExportError("The export did not finish. Your rows and results are still here: try the download again.");
@@ -341,10 +344,10 @@ export function BooksBarcodeTool() {
                 <tbody>
                   {rows.map((row) => (
                     <tr key={row.originalRow} data-source-row={row.originalRow}>
-                      <td>{row.originalRow}</td>
-                      <td>{row.raw}</td>
-                      <td>{row.valid ? row.caption : "Rejected"}</td>
-                      <td>{row.valid ? (row.raw.replace(/[^0-9Xx]/g, "").length === 10 ? "Converted to ISBN-13" : "Encoded as EAN-13") : row.error}</td>
+                      <td data-label="Row">{row.originalRow}</td>
+                      <td data-label="Value">{row.raw}</td>
+                      <td data-label="Result">{row.valid ? row.caption : "Rejected"}</td>
+                      <td data-label="What to do">{row.valid ? (row.raw.replace(/[^0-9Xx]/g, "").length === 10 ? "Converted to ISBN-13" : "Encoded as EAN-13") : row.error}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -353,7 +356,7 @@ export function BooksBarcodeTool() {
           </div>
         ) : null}
         <p className="field-hint">
-          <a href="/#isbn-tool">Back to the bulk generator (Code 128, generic EAN-13, UPC-A)</a>
+          <a href="/#tool">Back to the bulk generator (Code 128, generic EAN-13, UPC-A)</a>
         </p>
       </div>
     </section>
