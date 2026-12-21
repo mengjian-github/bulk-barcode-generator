@@ -34,7 +34,8 @@ export function HomePage({ route, content, config, language = "en" }: NativePage
         </div>
       </section>
       {contentOf(content).filter((section) => section.id !== "back-to-tool").map((section) => <HomeSection section={section} key={section.id} />)}
-      {content.faq?.length ? <section className="page-section faq-section" id="questions"><div className="site-container section-inner"><h2>Bulk barcode questions</h2><div className="faq-list">{content.faq.map((item) => <details key={item.question}><summary>{item.question}</summary><MarkdownText text={item.answer} /></details>)}</div>{backToTool ? <RichText text={backToTool.body.replace("](/)", "](/#tool)")} /> : null}</div></section> : null}
+      {backToTool ? <section className="page-section" id={backToTool.id}><div className="site-container section-inner"><h2>{backToTool.title}</h2><RichText text={backToTool.body.replace("](/)", "](/#tool)")} className="section-lede" /></div></section> : null}
+      {content.faq?.length ? <section className="page-section faq-section" id="questions"><div className="site-container section-inner"><h2>Bulk barcode questions</h2><div className="faq-list">{content.faq.map((item) => <details key={item.question}><summary>{item.question}</summary><MarkdownText text={item.answer} /></details>)}</div></div></section> : null}
     </main>
     <SiteFooter config={config} route={route.path} language={language} />
   </div>;
