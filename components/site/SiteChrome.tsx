@@ -37,7 +37,7 @@ export function SiteHeader({ config, route, currentPath, language = "en" }: Chro
     <header className="site-header">
     <SiteEvents />
     <div className="header-inner">
-      <a className="brand-link" href="/" aria-label={config.brandName}>{config.brandLogo ? <img className="brand-logo" src={config.brandLogo} alt="" /> : <BrandMark />}</a>
+      <a className="brand-link" href="/" aria-label={config.brandName}>{config.brandLogo ? <img className="brand-logo" src={config.brandLogo} alt={config.brandName} /> : <BrandMark />}</a>
       <nav className="desktop-nav" aria-label="Primary navigation">
         {config.nav.map((item) => <a key={item.href} href={item.href} aria-current={activePath === item.href ? "page" : undefined}>{item.label}</a>)}
       </nav>

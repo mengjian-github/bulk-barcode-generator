@@ -8,7 +8,7 @@ One line per entry: `- date · what — why: reason (from where)`.
 An owner decision that relays your words reads `- date · intent — owner's words: "…" — examples, not rules: … — why: …`: your words kept verbatim, the intent in one sentence, and what you named only as an example.
 
 ## Owner decisions
-_(none yet)_
+- 2026-12-21 · Keep this site's free local batch export, its progress protection with failure retry, and the existing limits and benefits unchanged while making only the incremental ISBN-mode fixes. — owner's words: "保留本机免费批量导出、故障重试的进度保护、已有上限和权益。" — examples, not rules: 双宽验证 CTA、正反例与 ZIP/PDF; 沿现有安全、版本和质量检查自动发布; 仅做上述增量，保留已有增长、登录、支付、价格、数据和业务逻辑，不改后台、部署或统计 — why: The operator explicitly scoped the round to an increment that preserves those existing assets. (from owner)
 
 ## Never do
 _(none yet)_

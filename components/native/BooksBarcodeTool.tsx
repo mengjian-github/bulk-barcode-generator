@@ -104,7 +104,12 @@ export function BooksBarcodeTool() {
   }
 
   async function generate(): Promise<void> {
-    if (!rows.length || phase === "working" || exporting) return;
+    if (phase === "working" || exporting) return;
+    if (!rows.length) {
+      setError("Add at least one ISBN value, or press Try a sample, before generating.");
+      setPhase("error");
+      return;
+    }
     if (rows.length > MAX_FREE_ROWS_PER_BATCH) {
       setLimitMessage(`This batch has ${rows.length} rows. The free allowance is ${MAX_FREE_ROWS_PER_BATCH} rows per batch.`);
       setPhase("limit");
@@ -168,9 +173,10 @@ export function BooksBarcodeTool() {
         className="home-tool"
         data-capability="barcode.generate"
         data-operation="generate"
-        data-state={phase}
+        data-state={phase === "preview" && rows.length ? "success" : phase}
         data-tool="books-isbn-workbench"
         data-testid="books-isbn-workbench"
+        data-tool-output={rows.length ? summary : undefined}
         data-variant="books-isbn"
         data-error={phase === "error" && error ? error : undefined}
       >
@@ -218,9 +224,9 @@ export function BooksBarcodeTool() {
           className="generate-button"
           type="button"
           data-jtbd-action="barcode.generate"
-          aria-disabled={!rows.length || phase === "working" || exporting}
+          aria-disabled={phase === "working" || exporting}
           aria-busy={phase === "working"}
-          disabled={!rows.length || phase === "working" || exporting}
+          disabled={phase === "working" || exporting}
           onClick={() => void generate()}
         >
           {primaryLabel}
