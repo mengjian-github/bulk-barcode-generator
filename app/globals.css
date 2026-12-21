@@ -397,6 +397,8 @@ main#main-content { color:var(--ink); font-size:17px; line-height:1.62 }
 #main-content :is(a,button).button-secondary { color:var(--teal); background:transparent }
 #main-content .scan-actions .button-secondary[aria-pressed=true] { background:var(--teal); color:white }
 #main-content :is(a,button).button-secondary:hover { background:var(--teal-soft); color:var(--teal-deep) }
+#main-content .inner-hero .button-secondary { color:#105c5f; border-color:#4f7c76 }
+#main-content .inner-hero .button-secondary:hover { background:var(--teal-soft); color:var(--teal-deep) }
 /* Editorial sections */
 #main-content :is(.inner-hero,.page-section,.checkout-trust,.pricing-plans,.contact-workspace,.legal-layout) { padding-block:clamp(36px,4vw,58px) }
 #main-content :is(.page-section,.checkout-trust) { padding-top:clamp(44px,5vw,70px) }
