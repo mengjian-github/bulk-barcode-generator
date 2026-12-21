@@ -3,7 +3,7 @@
   "h1": "Barcode Creator for Books: Bookland EAN-13 from an ISBN List",
   "heroText": "Paste an ISBN-13 list from Excel or CSV and get one valid Bookland EAN-13 barcode per row: 978 and 979 prefixes, ISBN-10 to ISBN-13 conversion, a check digit and a plain reason for every row that fails. Print checks cover bar height, quiet zone and module width for common book trim sizes, and every batch downloads as PNG, SVG, ZIP or a print-ready PDF.",
   "ctas": [
-    { "label": "Open the bulk generator", "href": "/", "primary": true }
+    { "label": "Open the ISBN book barcode tool", "href": "#tool", "primary": true }
   ],
   "sections": [
     {
@@ -34,9 +34,10 @@
         "caption": "Which rows pass and which fail",
         "columns": ["Row value", "What the generator does", "Result"],
         "rows": [
-          { "cells": ["9781234567890 with a correct check digit", "Keeps the value, renders EAN-13", "Pass"] },
-          { "cells": ["ISBN-10 such as 0306406152", "Converts to 978 + identifier, recalculates the check digit", "Pass"] },
-          { "cells": ["A value whose check digit is off by one", "Reports the failed rule and the expected digit", "Fail"] },
+          { "cells": ["9781234567897 with a correct check digit", "Keeps the value, renders EAN-13", "Pass"] },
+          { "cells": ["ISBN-10 such as 0306406152", "Converts to 9780306406157 and recalculates the check digit", "Pass"] },
+          { "cells": ["ISBN-10 with a hyphen or space, such as 0-306-40615-2", "Reads it as 0306406152, converts to 9780306406157", "Pass"] },
+          { "cells": ["9781234567890, a check digit that is off by one", "Reports the failed rule and the expected digit for that row", "Fail"] },
           { "cells": ["A value that starts outside 978/979", "Reports a prefix outside Bookland before generating", "Fail"] },
           { "cells": ["A row with too few or too many digits", "Reports the length rule for that row", "Fail"] }
         ]
@@ -71,7 +72,7 @@
     },
     {
       "question": "Can I paste ISBN-10 values from an old spreadsheet?",
-      "answer": "Yes. The generator converts an ISBN-10 to ISBN-13 by adding the 978 prefix and recalculating the check digit, and tells you the converted value for each row."
+      "answer": "Yes. The generator converts an ISBN-10 to ISBN-13 by adding the 978 prefix and recalculating the check digit, and tells you the converted value for each row: 0306406152 becomes 9780306406157. A trailing X is accepted, and grouping hyphens and spaces are optional."
     },
     {
       "question": "Why did one of my rows fail validation?",

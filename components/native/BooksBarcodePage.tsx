@@ -1,5 +1,6 @@
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import { MarkdownText, PageTable, RichText, type NativePageProps } from "./PageParts";
+import { BooksBarcodeTool } from "./BooksBarcodeTool";
 
 // The book-barcode article reuses the methodology article template: the same
 // hero, the same numbered evidence sections (items, steps, table) and the same
@@ -12,6 +13,7 @@ export function BooksBarcodePage({ content, config, route }: NativePageProps) {
       {section.steps ? <ol className="method-steps">{section.steps.map((step) => <li key={step.title}><h3>{step.title}</h3><RichText text={step.body} /></li>)}</ol> : null}
       <PageTable section={section} />
     </div></div></section>)}</div>
+    <section className="page-section tool-section" id="tool"><div className="site-container"><BooksBarcodeTool /></div></section>
     {content.faq?.length ? <section className="page-section faq-section" id="questions"><div className="site-container section-inner"><h2>Book barcode questions</h2><div className="faq-list">{content.faq.map((item) => <details key={item.question}><summary>{item.question}</summary><MarkdownText text={item.answer} /></details>)}</div></div></section> : null}
   </main><SiteFooter config={config} route={route.path} /></>;
 }
