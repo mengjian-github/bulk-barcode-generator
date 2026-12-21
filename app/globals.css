@@ -84,7 +84,8 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 .page-section h2 { color: var(--ink-strong); letter-spacing: -.025em; }
 .section-eyebrow { margin: 0; font-size: var(--step--1); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--teal); }
 .page-section h3 { color: var(--ink-strong); }
-.ss-head { max-width: 70ch; }
+/* One heading measure for section headings and one reading measure for body text. */
+.ss-head { max-width: 18ch; }
 .ss-head p, .ss-flow { color: var(--muted); }
 .ss-band { background: var(--teal-soft); }
 .editorial-section { background: var(--teal-soft); }
@@ -116,7 +117,7 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 .home-hero > .ss-container { gap: 20px; }
 .home-hero .ss-hero-intro { gap: 8px; }
 .home-hero h1 { margin: 0; max-width: none; color: var(--ink-strong); font-size: clamp(30px, 3.2vw, 46px); line-height: 1.08; letter-spacing: -.035em; }
-.home-hero .ss-hero-lead, .home-hero .home-lede { max-width: 80ch; margin: 0; color: var(--muted); font-size: 17px; line-height: 1.45; }
+.home-hero .ss-hero-lead, .home-hero .home-lede { max-width: 40rem; margin: 0; color: var(--muted); font-size: 17px; line-height: 1.45; }
 .home-tool-shell { position: relative; padding-left: 8px; background: var(--yellow); border-radius: 10px; }
 .home-tool { display: grid; gap: 18px; padding: 24px; background: var(--teal-soft); border-radius: 0 8px 8px 0; }
 .tool-input-grid { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 22px; align-items: start; }
@@ -377,7 +378,7 @@ main#main-content { color:var(--ink); font-size:17px; line-height:1.62 }
 .home-tool .preset-list { grid-column:1/-1 }
 .home-lede .rich-text { margin-inline:auto }
 .home-lede { text-align:center; margin:26px auto 0; color:#3f595a; font-size:16px; line-height:1.65; max-width:min(72ch,80ch); text-wrap:pretty }
-.home-lede { max-width:min(80ch,100%) }
+.home-lede { max-width:min(40rem,100%) }
 /* Local results are bounded independently from the full resolution print assets. */
 .home-tool .batch-result { grid-template-columns:minmax(0,1fr); padding:24px 0 0; gap:20px; border-top:1px solid #c5d7d4; border-radius:0; scroll-margin-top:18px; overflow-wrap:anywhere }
 .batch-result .preview-strip { min-width:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:16px }
@@ -513,16 +514,12 @@ main#main-content { color:var(--ink); font-size:17px; line-height:1.62 }
 #main-content .plan-description strong { display:block; font-weight:650; margin-bottom:8px; color:var(--ink) }
 /* Keep reading text on one shared measure: 45-90 characters a line at any viewport. */
 #main-content .plan-description, #main-content .ss-lede, #main-content .home-lede p { max-width:40rem }
-#main-content .section-lede, #main-content .closing-section .rich-text { max-width:41rem; margin-inline:auto }
+#main-content .section-lede, #main-content .closing-section .rich-text { max-width:40rem }
 #main-content .field-hint { max-width:41rem }
 /* Reading measure: body paragraphs sit within about 45-90 characters a line.
    Centre the capped paragraphs on the centred pricing hero. */
 #main-content p { max-width:40rem }
 #main-content .pricing-hero p { margin-inline:auto }
-@media (min-width:961px) {
-  #main-content .home-hero-grid > div:first-child > *, #main-content .about-hero-grid > div:first-child > * { max-width:66ch }
-  #main-content .section-inner > h2 + p { max-width:80ch }
-}
 #main-content .workflow-map { display:flex; flex-wrap:wrap; gap:10px; margin:26px 0 0; padding:0; list-style:none }
 #main-content .workflow-map li { flex:1 1 360px; min-width:0; margin:0; padding:14px 16px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); font-size:15px }
 #main-content .workflow-map li > span { display:block }
