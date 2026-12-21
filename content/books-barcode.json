@@ -3,7 +3,7 @@
   "h1": "Barcode Creator for Books: Bookland EAN-13 from an ISBN List",
   "heroText": "Paste an ISBN-13 list from Excel or CSV and get one valid Bookland EAN-13 barcode per row: 978 and 979 prefixes, ISBN-10 to ISBN-13 conversion, a check digit and a plain reason for every row that fails. Print checks cover bar height, quiet zone and module width for common book trim sizes, and every batch downloads as PNG, SVG, ZIP or a print-ready PDF.",
   "ctas": [
-    { "label": "Open the ISBN book barcode tool", "href": "#tool", "primary": true }
+    { "label": "Open the ISBN book barcode tool", "href": "#isbn-tool", "primary": true }
   ],
   "sections": [
     {

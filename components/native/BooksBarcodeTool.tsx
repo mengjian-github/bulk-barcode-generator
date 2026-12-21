@@ -168,7 +168,7 @@ export function BooksBarcodeTool() {
   const primaryLabel = phase === "working" ? `Checking ${processed} of ${rows.length} rows` : "Generate book barcodes";
 
   return (
-    <section id="tool" className="home-tool-shell" aria-label="Local ISBN barcode tool">
+    <section id="isbn-tool" className="home-tool-shell" aria-label="Local ISBN barcode tool">
       <div
         className="home-tool"
         data-capability="barcode.generate"
@@ -353,7 +353,7 @@ export function BooksBarcodeTool() {
           </div>
         ) : null}
         <p className="field-hint">
-          <a href="/#tool">Back to the bulk generator (Code 128, generic EAN-13, UPC-A)</a>
+          <a href="/#isbn-tool">Back to the bulk generator (Code 128, generic EAN-13, UPC-A)</a>
         </p>
       </div>
     </section>
