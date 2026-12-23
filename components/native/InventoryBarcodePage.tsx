@@ -18,8 +18,11 @@ export function InventoryBarcodePage({ content, config, route }: NativePageProps
   </main><SiteFooter config={config} route={route.path} /></>;
 }
 
-// The approved copy names the book-barcode page as a bare path; keep the exact
-// words and turn the path itself into the link so the reader can follow it.
+// The approved copy writes this cross-reference as a markdown link; render the
+// label as a real anchor so the reader can follow it instead of seeing brackets.
 function linkCrossLinks(text: string): string {
-  return text.replace(/barcode creator for books(?![^<]*<\/)/g, "[barcode creator for books](/barcode-creator-for-books/)");
+  return text.replace(
+    /\[barcode creator for books\]\(([^)]+)\)/g,
+    (_match, href: string) => `<a href="${href}">barcode creator for books</a>`,
+  );
 }
