@@ -294,6 +294,17 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-14"
+    },
+    {
+      "path": "/barcode-generator-for-inventory/",
+      "contentKey": "barcode-generator-for-inventory",
+      "role": "tool_variant",
+      "title": "Barcode Generator for Inventory — Batch SKU Shelf Labels",
+      "description": "Paste one SKU per row to turn a stock list into shelf labels: fix invalid rows by line number and export ordered PNG, SVG, ZIP or print-ready PDF.",
+      "index": true,
+      "navLabel": "For Inventory",
+      "lastModified": "2026-12-23",
+      "canonical": "/barcode-generator-for-inventory/"
     }
   ],
   "nav": [
@@ -308,6 +319,10 @@
     {
       "label": "Methodology",
       "href": "/methodology/"
+    },
+    {
+      "label": "For Inventory",
+      "href": "/barcode-generator-for-inventory/"
     }
   ],
   "navGroups": [],
@@ -1324,8 +1339,14 @@
           "label": "Pricing",
           "href": "/pricing/"
         },
-        { "label": "Testing Methodology", "href": "/methodology/" },
-          { "label": "Book Barcode Creator", "href": "/barcode-creator-for-books/" }
+        {
+          "label": "Testing Methodology",
+          "href": "/methodology/"
+        },
+        {
+          "label": "Book Barcode Creator",
+          "href": "/barcode-creator-for-books/"
+        }
       ]
     },
     {

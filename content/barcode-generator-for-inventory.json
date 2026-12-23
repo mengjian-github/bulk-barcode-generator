@@ -1,0 +1,54 @@
+{
+  "title": "Barcode Generator for Inventory — Batch SKU Shelf Labels",
+  "description": "Paste one SKU per row to turn a stock list into shelf labels: fix invalid rows by line number and export ordered PNG, SVG, ZIP or print-ready PDF.",
+  "h1": "Barcode Generator for Inventory — Turn a SKU List into Shelf Labels",
+  "heroText": "Paste one SKU per row, with an optional second column for the item name or shelf text shown beside the bars. Code 128 is preselected for internal SKU codes, and valid rows generate and export in the order you pasted them.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "inventory-input",
+      "title": "One SKU per row, with shelf text beside the bars",
+      "body": "Open the inventory preset above and paste directly from your stock list. The first column holds the code to encode; add a second column when you want item or shelf text displayed with it. Code 128 is the preselected format for internal SKU codes. The live selector also offers EAN-13, which is set up on the books preset for retail book numbers.",
+      "items": [
+        {
+          "title": "Your SKU column",
+          "body": "Each row produces its own barcode, without renumbering or rearranging the valid values."
+        },
+        {
+          "title": "Optional display text",
+          "body": "Use the second column for wording a shelf worker needs to read alongside the bars."
+        }
+      ]
+    },
+    {
+      "id": "sku-ownership",
+      "title": "The generator encodes numbers you already have",
+      "body": "It does not issue stock codes or register product numbers. Internal SKUs are yours to define for your own inventory. Retail EAN-13 or UPC-A GTINs must come from your supplier or from GS1. Generating an image never registers a code, and this tool does not sell codes or claim affiliation with GS1. For book barcodes made from ISBNs, use the [barcode creator for books](/barcode-creator-for-books/)."
+    },
+    {
+      "id": "row-validation",
+      "title": "Fix bad rows without losing source order",
+      "body": "Validation works as it does on the home tool. An invalid value is flagged with its original line number and the rule it broke, while every valid row keeps generating and exporting. You can correct the flagged row in your stock list and paste again without tracing a renamed position back by hand."
+    },
+    {
+      "id": "exports-privacy",
+      "title": "Ordered exports, processed on your device",
+      "body": "Export a ZIP of PNG files, SVG files, a single PNG, or a print-ready PDF label sheet. Files stay in input order and are named by their original row number. The whole batch runs in your browser, so your stock list never leaves your device."
+    },
+    {
+      "id": "worked-example",
+      "title": "Run a three-SKU check before your own batch",
+      "body": "Paste the three rows below, keeping SKU-1001, SKU-1002 and SKU-1003 with their shelf text in two columns. Leave Code 128 selected and generate. Expect exactly three barcodes in that order. Export the PDF label sheet, then check that the first label carries the first SKU and shelf text and the last label carries the third SKU and shelf text."
+    },
+    {
+      "id": "validation-check",
+      "title": "Confirm that one bad row does not block the batch",
+      "body": "Paste the same three rows again, but replace the second SKU with a value that breaks Code 128. Confirm that the message names original line 2 and its failed rule. The three valid-row results are not three in this case: only lines 1 and 3 are valid, so two barcodes should generate and export in that order. Correct line 2 and repeat the export check to verify all three again."
+    },
+    {
+      "id": "ready-to-generate",
+      "title": "Turn your stock list into labels",
+      "body": "Paste your SKU list into the tool at the top of this page and choose Generate to produce the batch."
+    }
+  ]
+}

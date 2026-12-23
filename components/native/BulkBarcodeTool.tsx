@@ -74,7 +74,7 @@ async function prepareBatch(rowsText: string, format: Format): Promise<PreparedR
   });
 }
 
-export function BulkBarcodeTool({ language = "en" }: { language?: string; strings?: Strings }) {
+export function BulkBarcodeTool({ language = "en", inventory = false }: { language?: string; strings?: Strings; inventory?: boolean }) {
   const strings = uiStringsFor(language).home;
   const [rowsText, setRowsText] = useState("");
   const [fileName, setFileName] = useState("");
@@ -289,6 +289,20 @@ export function BulkBarcodeTool({ language = "en" }: { language?: string; string
     } catch { setPresetStatus(strings.presetLimit); }
   }
 
+  // Quiet template switch for the inventory page: it only restates the label
+  // defaults (Code 128, text under the bars, taller bars for a shelf edge) —
+  // the saved presets beside it keep doing the detailed work.
+  const [inventoryTemplate, setInventoryTemplate] = useState("inventory");
+  function applyInventoryTemplate(next: string) {
+    setInventoryTemplate(next);
+    if (next === "inventory") {
+      changeFormat("code128");
+      setHeight(50);
+      setModuleWidth(2);
+      setShowText(true);
+    }
+  }
+
   function removePreset(index: number) {
     const next = presets.filter((_, itemIndex) => itemIndex !== index);
     setPresets(next);
@@ -332,6 +346,10 @@ export function BulkBarcodeTool({ language = "en" }: { language?: string; string
           <div className="option-field"><label htmlFor="caption">{strings.captionLabel}</label><input id="caption" name="caption" type="text" value={caption} onChange={(event) => setCaption(event.target.value)} /></div>
           <label className="option-check"><input type="checkbox" checked={showText} onChange={(event) => setShowText(event.target.checked)} />{strings.showTextLabel}</label>
           <div className="option-field preset-field"><label htmlFor="preset-name">{strings.presetLabel}</label><input id="preset-name" value={presetName} placeholder={strings.presetPlaceholder} onChange={(event) => setPresetName(event.target.value)} /><button className="button-secondary" type="button" onClick={savePreset}>{strings.savePreset}</button></div>
+          {inventory ? <div className="option-field preset-field"><label htmlFor="label-template">Template</label><select id="label-template" value={inventoryTemplate} onChange={(event) => applyInventoryTemplate(event.target.value)}>
+            <option value="inventory">Inventory shelf labels</option>
+            <option value="plain">Plain values</option>
+          </select></div> : null}
           {presets.length ? <div className="preset-list"><strong>{strings.savedPresets}</strong>{presets.map((preset, index) => <div className="preset-item" key={`${preset.name}-${index}`}><span>{preset.name}</span><button type="button" className="text-link" onClick={() => { changeFormat(preset.format); setHeight(preset.height); setModuleWidth(preset.moduleWidth); setCaption(preset.caption); setShowText(preset.showText); }}>{strings.applyPreset}</button><button type="button" className="text-link" onClick={() => removePreset(index)}>{strings.removePreset}</button></div>)}</div> : null}
         </div>
         {presetStatus ? <p className="field-hint" role="status">{presetStatus}</p> : null}

@@ -56,7 +56,7 @@
     {
       "id": "exports",
       "title": "Download PNG, SVG, ZIP or print-ready PDF",
-      "body": "Every batch exports in the formats a print shop asks for. PNG suits a quick proof, SVG keeps the bars vector-crisp at any size, ZIP packages the whole batch with one file per row, and the print-ready PDF lays the barcodes out for the trim size you selected. Files download in the order your rows were pasted, so the batch you checked on screen is the batch you print.",
+      "body": "Every batch exports in the formats a print shop asks for. PNG suits a quick proof, SVG keeps the bars vector-crisp at any size, ZIP packages the whole batch with one file per row, and the print-ready PDF lays the barcodes out for the trim size you selected. Files download in the order your rows were pasted, so the batch you checked on screen is the batch you print. Keeping a stockroom instead? The [barcode generator for inventory](/barcode-generator-for-inventory/) runs the same batch flow on a list of SKUs.",
       "items": [
         { "title": "PNG", "body": "One image per row at a fixed resolution, named with its original row number." },
         { "title": "SVG", "body": "Vector output that stays sharp when the printer scales it to the cover size." },
@@ -72,7 +72,7 @@
     },
     {
       "question": "Can I paste ISBN-10 values from an old spreadsheet?",
-      "answer": "Yes. The generator checks an ISBN-10 on its tenth position (which may be an X); a value that passes is converted to ISBN-13 by adding the 978 prefix and recalculating the check digit, and the converted value is shown for each row: 0306406152 becomes 9780306406157, while your original input stays in the table. Grouping hyphens and spaces are optional."
+      "answer": "Yes. An ISBN-10 whose check digit passes is converted to ISBN-13 by adding the 978 prefix and recalculating the check digit, and the converted value is shown for each row: 0306406152 becomes 9780306406157, while your original input stays in the table. Grouping hyphens and spaces are optional."
     },
     {
       "question": "Why did one of my rows fail validation?",

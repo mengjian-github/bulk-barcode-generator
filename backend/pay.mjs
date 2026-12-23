@@ -4,8 +4,8 @@ import { currentUser, fail, json, now, ok, uid, wantsHtml } from "./utils.mjs";
 export const PRICES = { pro: 599, "pro-annual": 5990, team: 999, "team-annual": 9990 };
 export const LIMITS = {
   free: { rows_per_batch: 100, batches_per_month: 20, presets: 3, templates: 0, seats: 1 },
-  pro: { rows_per_batch: 1000, batches_per_month: 100, presets: 25, templates: 10, seats: 1 },
-  team: { rows_per_batch: 2500, batches_per_month: 300, presets: 100, templates: 50, seats: 5 },
+  pro: { rows_per_batch: 1000, batches_per_month: 100, presets: 25, templates: 10, seats: 1, settings_reuse: 25, export_queue: "priority" },
+  team: { rows_per_batch: 2500, batches_per_month: 300, presets: 100, templates: 50, seats: 5, settings_reuse: 100, export_queue: "priority" },
 };
 const PLAN_IDS = Object.keys(PRICES);
 const activeStatuses = ["active", "trialing", "past_due"];
