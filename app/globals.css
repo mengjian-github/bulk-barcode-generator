@@ -84,7 +84,8 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 .page-section h2 { color: var(--ink-strong); letter-spacing: -.025em; }
 .section-eyebrow { margin: 0; font-size: var(--step--1); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--teal); }
 .page-section h3 { color: var(--ink-strong); }
-.ss-head { max-width: 70ch; }
+/* One heading measure for section headings and one reading measure for body text. */
+#main-content .ss-head { max-width: var(--ss-lead); }
 .ss-head p, .ss-flow { color: var(--muted); }
 .ss-band { background: var(--teal-soft); }
 .editorial-section { background: var(--teal-soft); }
@@ -115,8 +116,8 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 .home-hero { padding-block: 28px 36px; }
 .home-hero > .ss-container { gap: 20px; }
 .home-hero .ss-hero-intro { gap: 8px; }
-.home-hero h1 { margin: 0; max-width: none; color: var(--ink-strong); font-size: clamp(30px, 3.2vw, 46px); line-height: 1.08; letter-spacing: -.035em; }
-.home-hero .ss-hero-lead { max-width: 80ch; margin: 0; color: var(--muted); font-size: 17px; line-height: 1.45; }
+.home-hero h1 { margin: 0; max-width: var(--ss-lead); color: var(--ink-strong); font-size: clamp(30px, 3.2vw, 46px); line-height: 1.08; letter-spacing: -.035em; }
+.home-hero .ss-hero-lead, .home-hero .home-lede { max-width: var(--ss-measure); margin: 0; color: var(--muted); font-size: 17px; line-height: 1.45; }
 .home-tool-shell { position: relative; padding-left: 8px; background: var(--yellow); border-radius: 10px; }
 .home-tool { display: grid; gap: 18px; padding: 24px; background: var(--teal-soft); border-radius: 0 8px 8px 0; }
 .tool-input-grid { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 22px; align-items: start; }
@@ -137,7 +138,7 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 .file-picker input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .sample-button { min-height: 44px; padding: 8px 4px; border: 0; background: transparent; color: var(--teal); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; }
 .sample-button:hover { color: var(--ink-strong); background: var(--yellow-soft); }
-.generate-button { width: 100%; min-height: 56px; border: 2px solid var(--teal); border-radius: var(--radius-control); background: var(--teal); color: white; font-size: 18px; font-weight: 800; }
+.generate-button { width: 100%; min-height: 56px; border: 2px solid var(--teal); border-radius: 8px; background: var(--teal); color: white; font-size: 18px; font-weight: 800; }
 .generate-button:hover { background: var(--teal-deep); border-color: var(--teal-deep); }
 .generate-button:active { background: #062d30; transform: translateY(2px); }
 .generate-button[aria-disabled="true"] { opacity: .5; }
@@ -393,10 +394,12 @@ main#main-content { color:var(--ink); font-size:17px; line-height:1.62 }
 .home-tool .export-row select { width:100% }
 .home-tool .export-row .export-button { background:var(--teal); color:white }
 .home-tool .export-row .export-button:hover { background:var(--teal-deep) }
-#main-content :is(a,button).button-secondary,#main-content :is(a,button).button-primary { display:inline-flex; justify-content:center; align-items:center; min-height:46px; padding:10px 16px; font-size:16px; font-weight:700; line-height:1.4; border:1px solid #46716c; border-radius:7px; text-decoration:none }
-#main-content :is(a,button).button-secondary { color:var(--teal-deep); background:white }
-#main-content :is(a,button).button-primary,#main-content .scan-actions .button-secondary[aria-pressed=true] { background:var(--teal); color:white }
-#main-content :is(a,button).button-secondary:hover { background:#e5f1ed; color:var(--ink) }
+#main-content :is(a,button).button-secondary,#main-content :is(a,button).button-primary { display:inline-flex; justify-content:center; align-items:center; min-height:46px; padding:10px 16px; font-size:16px; font-weight:700; line-height:1.4; border:1px solid #46716c; border-radius:8px; text-decoration:none }
+#main-content :is(a,button).button-secondary { color:var(--teal); background:transparent }
+#main-content .scan-actions .button-secondary[aria-pressed=true] { background:var(--teal); color:white }
+#main-content :is(a,button).button-secondary:hover { background:var(--teal-soft); color:var(--teal-deep) }
+#main-content .inner-hero .button-secondary { color:#105c5f; border-color:#4f7c76 }
+#main-content .inner-hero .button-secondary:hover { background:var(--teal-soft); color:var(--teal-deep) }
 /* Editorial sections */
 #main-content :is(.inner-hero,.page-section,.checkout-trust,.pricing-plans,.contact-workspace,.legal-layout) { padding-block:clamp(36px,4vw,58px) }
 #main-content :is(.page-section,.checkout-trust) { padding-top:clamp(44px,5vw,70px) }
@@ -405,7 +408,7 @@ main#main-content { color:var(--ink); font-size:17px; line-height:1.62 }
 #main-content h2 { font-size:clamp(26px,2.5vw,36px); line-height:1.2; font-weight:700; letter-spacing:-.025em; margin:0 0 16px; text-wrap:balance }
 #main-content h3 { font-size:21px; font-weight:700; line-height:1.25; margin:0 0 8px; letter-spacing:-.01em }
 #main-content :is(p,li,dd,.rich-text) { overflow-wrap:anywhere; min-width:0 }
-#main-content .rich-text { max-width:76ch }
+#main-content .rich-text { max-width:var(--ss-measure) }
 #main-content .rich-text p + p { margin-top:14px }
 #main-content .rich-text a { color:#135550; text-decoration:underline; text-underline-offset:4px; font-weight:650 }
 #main-content .legal-hero .rich-text a { color:white }
@@ -427,7 +430,7 @@ main#main-content { color:var(--ink); font-size:17px; line-height:1.62 }
 #main-content .faq-list summary { justify-content:space-between; gap:16px; line-height:1.4; padding-block:12px; font-size:17px; font-weight:650 }
 #main-content .faq-list summary::after { content:"+"; font-size:22px }
 #main-content .faq-list [open] summary::after { content:"−" }
-#main-content .faq-list p,.checkout-trust .rich-text { max-width:78ch }
+#main-content .faq-list p,.checkout-trust .rich-text { max-width:var(--ss-measure) }
 #main-content .legal-layout { grid-template-columns:minmax(210px,260px) minmax(0,1fr); column-gap:clamp(32px,5vw,72px) }
 .legal-layout .legal-index nav { display:grid; gap:6px }
 #main-content .legal-index h2 { font-size:19px; margin-bottom:8px }
@@ -444,7 +447,7 @@ main#main-content { color:var(--ink); font-size:17px; line-height:1.62 }
 .contact-form .contact-honeypot { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden }
 .contact-form .button { justify-self:start }
 #main-content .pricing-hero .site-container { text-align:center }
-#main-content .pricing-hero .rich-text,.pricing-intro { margin-inline:auto; max-width:78ch }
+#main-content .pricing-hero .rich-text,.pricing-intro { margin-inline:auto; max-width:var(--ss-measure) }
 #main-content .pricing-plans { padding-top:0 }
 .billing-toggle { display:inline-flex; gap:4px; margin-top:24px; padding:4px; background:#e4ece9; border:1px solid #a5bab3; border-radius:10px }
 .billing-toggle button { min-height:44px; border-radius:7px; font-size:16px; font-weight:650; padding:8px 22px; color:#1d4546 }
@@ -509,17 +512,60 @@ main#main-content { color:var(--ink); font-size:17px; line-height:1.62 }
 .site-footer .brand-symbol { color:#0f5558; background:white; border-radius:6px }
 .site-footer .brand-lockup { color:white }
 #main-content .plan-description strong { display:block; font-weight:650; margin-bottom:8px; color:var(--ink) }
+/* One reading measure and one heading measure across the whole page, in px so
+   every font size (14px eyebrow, 17px body) shares the same right edge at 1440px. */
+#main-content { --ss-measure: 756px; }
+#main-content h1, #main-content h2 { max-width: var(--ss-lead); }
+#main-content .plan-description, #main-content .ss-lede, #main-content .home-lede p { max-width:var(--ss-measure) }
+#main-content .section-lede, #main-content .closing-section .rich-text { max-width:var(--ss-measure) }
+#main-content .field-hint { max-width:var(--ss-measure) }
+/* Reading measure: body paragraphs sit within about 45-90 characters a line.
+   Centre the capped paragraphs on the centred pricing hero. */
+#main-content p { max-width:var(--ss-measure) }
+#main-content .pricing-hero p { margin-inline:auto }
+#main-content .workflow-map { display:flex; flex-wrap:wrap; gap:10px; margin:26px 0 0; padding:0; list-style:none }
+#main-content .workflow-map li { flex:1 1 360px; min-width:0; margin:0; padding:14px 16px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); font-size:15px }
+#main-content .workflow-map li > span { display:block }
+/* How-it-works pipeline diagram (code-drawn, illustrative only) */
+.workflow-diagram { margin: 30px auto 0; max-width: 720px; width: 100%; text-align: center; }
+.workflow-diagram-svg { width: 100%; height: auto; display: block; }
+.wd-panel { fill: var(--teal-soft); stroke: var(--teal-mid); }
+.wd-panel-accent { fill: var(--surface); stroke: var(--teal); }
+.wd-label { fill: var(--teal-deep); font-size: 14px; font-weight: 700; font-family: var(--font-sans); }
+.wd-row-box { fill: var(--surface); stroke: var(--line); }
+.wd-row-num { fill: var(--teal); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wd-row-value { fill: var(--ink); font-size: 13px; font-family: var(--font-sans); }
+.wd-check { fill: var(--teal); }
+.wd-flag { fill: var(--yellow); stroke: var(--teal-deep); }
+.wd-arrow { fill: none; stroke: var(--teal); stroke-width: 2.5; }
+.wd-bar { fill: var(--ink-strong); }
+.wd-spine { fill: var(--yellow); }
+.wd-zip { fill: var(--teal-soft); stroke: var(--teal); }
+.workflow-diagram figcaption { margin: 12px auto 0; max-width: 40rem; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+#main-content .workflow-map .workflow-map-rule { color:var(--muted); text-transform:uppercase; letter-spacing:.06em; font-size:12px; font-weight:700 }
+#main-content .workflow-map h3 { margin:6px 0 4px; font-size:16px }
+#main-content .workflow-map .workflow-map-outcome { color:var(--ink-strong); font-weight:600 }
 #main-content .pricing-card-heading { min-height:34px }
 #main-content .legal-hero { grid-column:full }
 #main-content .legal-hero .site-container { max-width:calc(100% - 32px) }
-#main-content .legal-hero .button-primary { background:#ffdc6c; color:#143c3d }
+/* Legal hero action: the same primary button as everywhere else. */
 #main-content .home-hero .home-tool .format-field select { padding-right:32px }
 #main-content .about-hero-grid { display:grid; grid-template-columns:1.55fr 1fr; gap:40px; align-items:center }
 .about-bars { display:flex; align-items:center; justify-content:center; height:162px; gap:6px; position:relative }
-.about-bars i { height:100%; background:#17454a }
-.about-bars span { position:absolute; top:68%; inset-inline:0; height:6px; background:#ffcf38 }
+.about-bars i { flex-shrink:0; height:100%; background:#17454a; transform-origin:center; animation:about-bar-rise 480ms cubic-bezier(.2,.7,.3,1) both }
+.about-bars i:nth-child(2n) { animation-delay:70ms }
+.about-bars i:nth-child(3n) { animation-delay:140ms }
+.about-bars span { position:absolute; top:68%; inset-inline:0; height:6px; background:#ffcf38; transform-origin:center; animation:about-rule-draw 520ms 180ms cubic-bezier(.2,.7,.3,1) both }
+@keyframes about-bar-rise { from { transform:scaleY(0); opacity:0 } to { transform:scaleY(1); opacity:1 } }
+@keyframes about-rule-draw { from { transform:scaleX(0); opacity:0 } to { transform:scaleX(1); opacity:1 } }
+@media (prefers-reduced-motion: reduce) {
+  .about-bars i, .about-bars span { animation:none }
+}
 @media(min-width:960px) {
-  #main-content :is(.about-flow,.owner-facts,.item-grid,.scope-grid,.boundary-list,.method-steps,.method-records):has(> :nth-child(3):last-child) { grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px }
+  /* Three-item grids keep two columns: three ~357px columns put card text
+     under the 45-character reading measure. */
+  #main-content :is(.owner-facts,.scope-grid):has(> :nth-child(3):last-child) { grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px }
   #main-content .contact-grid { grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) }
 }
 @media(max-width:800px) {
@@ -527,9 +573,10 @@ main#main-content { color:var(--ink); font-size:17px; line-height:1.62 }
   #main-content .about-bars { display:none }
 }
 /* Keep the file action and the next action on a common scale. */
-.home-tool .file-picker { min-width:min(176px,100%); min-height:48px; justify-content:center; background:#f1f7f5 }
+.home-tool .file-picker { min-width:min(176px,100%); min-height:48px; justify-content:center }
 .home-tool .generate-button { min-width:min(222px,100%); min-height:52px; font-size:17px; padding:10px 18px }
-.home-tool .generate-button[aria-disabled=true] { font-size:16px; font-weight:600; color:#4a5e5e; background:#edf2f0; border:1px solid #e2eae8 }
+/* Not-ready primary keeps its colour and fades, per the shared control rule. */
+.home-tool .generate-button[aria-disabled=true] { font-size:16px; font-weight:600; opacity:.55; cursor:not-allowed }
 @media(max-width:720px){
   .home-tool .file-picker { flex:1; min-width:min(136px,100%) }
   .home-tool .generate-button[aria-disabled=true] { justify-self:center; width:auto; min-width:0; min-height:46px; padding:10px 16px }
