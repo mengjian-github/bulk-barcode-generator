@@ -29,6 +29,199 @@
       "id": "generate",
       "title": "Run your Code 128 list",
       "body": "Return to the embedded tool, paste your internal codes and confirm the validation results before exporting."
+    },
+    {
+      "id": "code-128-rules",
+      "title": "What Code 128 accepts, row by row",
+      "body": "Code 128 encodes printable ASCII characters only, and a value must be non-empty. Spaces and hyphens are printable ASCII, so a value like WH-A 1042 is a perfectly valid Code 128 string — you do not need to strip the separators you already use in your own SKU scheme. What fails is an empty row, or a value that carries a character outside the printable ASCII range: a CJK character, a full-width letter, a curly smart quote copied out of a word processor, or a non-breaking space that looks like an ordinary space on screen but is not one on the wire. The validation flags each such row with its original line number and the rule it broke, so an empty value on line 17 is reported as line 17 with the empty-value rule, and a row holding a Chinese character is reported on its own line with the printable-ASCII rule.",
+      "items": [
+        {
+          "title": "Empty rows are flagged, not silently skipped",
+          "body": "A blank line in a pasted list or an empty cell in a spreadsheet row breaks the non-empty rule for Code 128. The tool reports it on the original line number rather than quietly dropping it, so you can see whether the gap came from your file or from a value you forgot to fill in."
+        },
+        {
+          "title": "Spaces and hyphens survive unchanged",
+          "body": "Because both are printable ASCII, Code 128 keeps them exactly as you typed them. The barcode encodes WH-A 1042 as the literal string WH-A 1042, and the caption column beside it shows the same text, so what a scanner reads back matches your stock list character for character."
+        },
+        {
+          "title": "Invisible characters are the usual culprit",
+          "body": "When a row looks fine on screen but fails validation, the cause is almost always a character you cannot see: a smart quote in place of a straight apostrophe, a non-breaking space pasted from a report, or a trailing character copied from a PDF. Retype the value or paste it as plain text, and the row passes."
+        }
+      ]
+    },
+    {
+      "id": "asset-tag-example",
+      "title": "A worked asset-tag batch",
+      "body": "Take a physical asset register of eight tags: IT-LT 0401, IT-LT 0402, IT-LT 0403, IT-MN 0210, IT-MN 0211, FD-CH 0088, FD-CH 0089 and an accidentally empty ninth row left over from deleting a retired printer. Paste all nine rows in. Rows 1 through 8 validate — every value is non-empty printable ASCII, and the hyphens and spaces are kept — while row 9 is flagged with its original line number and the empty-value rule. Fix row 9 by deleting it or typing the real tag, re-run validation, and all eight asset tags export in input order: the IT-LT 0401 PNG is the first file in the ZIP and the FD-CH 0089 PNG is the eighth, so matching a printed label back to the register row is a one-line lookup.",
+      "steps": [
+        {
+          "title": "Paste the register",
+          "body": "One tag per row, with an optional second column holding the asset's location or custodian as caption text."
+        },
+        {
+          "title": "Read the flag on row 9",
+          "body": "The report names line 9 and the empty-value rule; rows 1–8 stay valid and keep their original row numbers."
+        },
+        {
+          "title": "Correct and export",
+          "body": "Delete or fill row 9, re-check, and download the ZIP: eight PNGs in input order, each traceable to its register line."
+        }
+      ]
+    },
+    {
+      "id": "sku-batch-example",
+      "title": "A worked SKU batch with one bad row",
+      "body": "Suppose a supplier sheet arrives as CSV with four rows: SKU-4410,SKU-4411, SKU-4412 with a trailing space, SKU-4413, and SKU-4414. Import the file or paste the comma-separated values. The trailing space in SKU-4412 does not fail Code 128 — a space is printable ASCII and is kept — so all five rows validate and export in input order as SKU-4410 through SKU-4414. Now change one value to SKU-44１5 typed with a full-width digit: that row is flagged on its own line for a character outside printable ASCII, the other four rows remain valid with their original row numbers, and only that line needs correcting before a clean export. This is the whole error workflow: the tool never drops the valid majority, never reorders survivors, and never makes you re-enter a batch because one row was wrong.",
+      "items": [
+        {
+          "title": "Valid rows keep input order",
+          "body": "Rows that pass keep their original row numbers and their original sequence, so export file 3 is always source row 3 and a spot-check against the spreadsheet is direct."
+        },
+        {
+          "title": "Flagged rows are reported by original line",
+          "body": "Each invalid row is named by its original 1-based line number together with the rule it broke, so the fix happens in your source file at the line the report points to."
+        },
+        {
+          "title": "Only the bad rows are re-run",
+          "body": "Correct the flagged lines and re-check; the previously valid rows do not need to be regenerated or re-entered."
+        }
+      ]
+    },
+    {
+      "id": "choose-format",
+      "title": "Code 128, EAN-13 or UPC-A: how to choose",
+      "body": "Choose by where the value comes from, not by preference. Code 128 is the choice for internal identifiers you invent yourself: SKUs, asset tags, storage locations, document numbers. It takes any non-empty string of printable ASCII, keeps your spaces and hyphens, and has no fixed length. EAN-13 is a retail GTIN format: digits only, either 12 digits with the check digit calculated for you or 13 digits including a correct check digit, and a wrong thirteenth digit is rejected. UPC-A likewise takes digits only and needs 11 or 12 digits. If the value on the package came from a GS1 numbering scheme, use the retail format that matches it; if you invented the code, Code 128 is correct and no registration is involved. This tool draws barcode images from the values you supply — it does not issue, register or assign any number, so a retail code must already be yours before you bring it here.",
+      "items": [
+        {
+          "title": "Internal code → Code 128",
+          "body": "Any self-invented alphanumeric identifier, including ones with hyphens and spaces, encodes as Code 128 with no length restriction beyond being non-empty printable ASCII."
+        },
+        {
+          "title": "12-digit retail value → EAN-13",
+          "body": "Give 12 digits and the check digit is calculated, or 13 digits including a correct check digit; digits only, spaces and hyphens removed."
+        },
+        {
+          "title": "11- or 12-digit retail value → UPC-A",
+          "body": "UPC-A takes digits only and needs 11 or 12 digits; anything else in that column belongs in a Code 128 batch instead."
+        }
+      ]
+    },
+    {
+      "id": "spreadsheet-import",
+      "title": "Spreadsheet import: CSV, tab-separated and Excel",
+      "body": "Input accepts CSV — comma or tab separated — and Excel .xls or .xlsx files up to 5 MB. Paste a column straight out of Excel and the tab separators between cells are read the same way as commas in an exported CSV, so either route lands the values one per row. The first column is taken as the barcode value; the second column, if you supply one, becomes the caption text printed beside the bars. Keep your sheet in this shape before importing: value in column A, caption in column B, one row per barcode, no merged cells and no summary rows at the bottom, and every valid row keeps the line number it has in the file so the error report maps straight back onto your spreadsheet.",
+      "items": [
+        {
+          "title": "Delimiters are interchangeable",
+          "body": "A comma-separated export and a tab-separated paste from Excel are both accepted; pick whichever your source produces."
+        },
+        {
+          "title": "Excel files up to 5 MB",
+          "body": ".xls and .xlsx files are read directly up to 5 MB, which comfortably covers thousands of rows of two short columns."
+        },
+        {
+          "title": "Second column becomes caption",
+          "body": "Whatever is in the second column is carried through as human-readable caption text next to each barcode."
+        }
+      ]
+    },
+    {
+      "id": "export-order",
+      "title": "Export formats and filename traceability",
+      "body": "A finished batch exports as a ZIP of PNG files, as individual PNG or SVG artwork, or as a print-ready PDF. Files come out in input order, and each name carries its original row reference, so ZIP entry 12 belongs to source row 12 regardless of how many rows were flagged along the way. That numbering is what makes a printed batch auditable: pull any label off the sheet, read the filename or the caption, and you are one row number away from the exact line in the spreadsheet it was generated from. SVG is the format to reach for when a design tool will place the bars at a specific size; PNG suits direct printing from an image viewer; the PDF collects the whole batch into one print job in row order.",
+      "items": [
+        {
+          "title": "ZIP of PNGs for the printer",
+          "body": "One archive, one file per valid row, ordered by original row number so the print queue matches the source list."
+        },
+        {
+          "title": "SVG when size matters downstream",
+          "body": "Individual SVG artwork scales cleanly in layout and design tools without resampling the bars."
+        },
+        {
+          "title": "PDF for one print job",
+          "body": "The print-ready PDF gathers the batch in input order into a single file ready for the label printer."
+        }
+      ]
+    },
+    {
+      "id": "row-correction",
+      "title": "Correcting flagged rows without losing the batch",
+      "body": "A failed row never costs you the batch. Validation runs before export, each failing row is reported with its original 1-based line number and the specific rule it broke, and the valid rows are held in place with their original row numbers and input order. The workflow is: read the line number, fix that line in your source — delete an empty row, retype a value that carries a non-ASCII character, or supply the missing check digit on a 13-digit retail code — then re-run validation. Rows that were already valid do not change and do not need re-entry; when every row passes, the whole batch exports together in input order. If you would rather ship a partial batch, export the valid rows now and re-import the corrected stragglers later; their row numbers stay with them either way."
+    },
+    {
+      "id": "local-processing",
+      "title": "Everything runs in your browser",
+      "body": "Validation, barcode drawing and export all happen locally in the browser on your device. Your Code 128 list — internal SKUs, asset tags, supplier codes, whatever the rows hold — is not uploaded to a server as part of generating barcodes, which matters for internal code lists you would rather keep on your own machine. Close the tab and nothing about the batch persists beyond the files you chose to download.",
+      "items": [
+        {
+          "title": "No upload step",
+          "body": "Rows are validated and drawn on your device; processing happens locally in the browser."
+        },
+        {
+          "title": "Your list stays yours",
+          "body": "Nothing about the batch leaves with you except the PNG, SVG, ZIP or PDF files you explicitly saved."
+        }
+      ]
+    },
+    {
+      "id": "pre-print-checklist",
+      "title": "A pre-print checklist for a Code 128 batch",
+      "body": "Before committing a batch to label stock, run this pass. It takes a minute and catches the mistakes that waste a roll of labels.",
+      "steps": [
+        {
+          "title": "Confirm zero flagged rows",
+          "body": "The validation report shows no remaining line numbers before you export; every row passed its rule."
+        },
+        {
+          "title": "Spot-check the first, a middle and the last row",
+          "body": "Scan one label from the start of the batch, one from the middle and one from the end, and confirm each reads back the exact source value, spaces and hyphens included."
+        },
+        {
+          "title": "Check caption against value",
+          "body": "On each spot-checked label, the human-readable caption text matches the barcode's source row — that is the second spreadsheet column doing its job."
+        },
+        {
+          "title": "Confirm export order",
+          "body": "The files or PDF pages run in input order with their original row numbers, so the printed stack matches the source list line for line."
+        },
+        {
+          "title": "Re-verify after any correction",
+          "body": "If you fixed flagged rows, re-run validation and spot-check again before printing; corrected rows are new rows until they have been checked."
+        }
+      ]
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Troubleshooting common validation messages",
+      "body": "Most flags resolve in seconds once you know what the message is pointing at.",
+      "items": [
+        {
+          "title": "\"Empty value on line N\"",
+          "body": "The row at that original line number holds no value: a blank line in the paste or an empty cell in the sheet. Fill it or delete the row."
+        },
+        {
+          "title": "\"Character outside printable ASCII on line N\"",
+          "body": "The value contains a character Code 128 cannot encode — a CJK character, a full-width digit, a smart quote or a non-breaking space. Retype the value with plain ASCII characters."
+        },
+        {
+          "title": "\"Needs 12 or 13 digits\" on an EAN-13 row",
+          "body": "The retail format is digits only: 12 digits with the check digit calculated, or 13 including a correct check digit. Spaces and hyphens are removed automatically; a wrong check digit is rejected."
+        },
+        {
+          "title": "\"Needs 11 or 12 digits\" on a UPC-A row",
+          "body": "UPC-A takes digits only and needs 11 or 12 digits; a shorter or longer value belongs in a Code 128 batch instead."
+        },
+        {
+          "title": "\"Row looks fine but still flagged\"",
+          "body": "Look for an invisible character: a trailing non-breaking space or a curly quote is a real rule break even though it reads as normal text. Paste the value as plain text or retype it."
+        }
+      ]
+    },
+    {
+      "id": "related-pages",
+      "title": "Where the other batch pages fit",
+      "body": "This page is the Code 128 view of one bulk tool. The [main bulk barcode generator](/) hosts the same workflow across formats and is the place to start when a list mixes formats. The [inventory SKU preset](/barcode-generator-for-inventory/) tailors the batch job to stock lists and shelf labels. The [ISBN book barcode page](/barcode-creator-for-books/) covers ISBN values on book covers. Whichever entry point you use, validation, row numbering and export order behave the same way."
     }
   ]
 }

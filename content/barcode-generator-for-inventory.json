@@ -49,6 +49,151 @@
       "id": "ready-to-generate",
       "title": "Turn your stock list into labels",
       "body": "Paste your SKU list into the tool at the top of this page and choose Generate to produce the batch. For a closer look at the format these rows use — how a value becomes bars, and what row validation catches before export — the [Code 128 barcode generator](/code-128-barcode-generator/) covers the format on its own page."
+    },
+    {
+      "id": "receiving-example",
+      "title": "A worked receiving example, from spreadsheet to printed shelf labels",
+      "body": "Suppose a delivery arrives and you enter the received cartons into a sheet with two columns: the internal SKU and the shelf text a worker should read. Paste both columns, leave Code 128 selected, and generate. Each valid row becomes one barcode in the order you entered it, and the second column travels with it as the caption shown beside the bars, so the printed label reads like the spreadsheet line it came from.",
+      "steps": [
+        { "title": "Copy the two columns", "body": "Select the SKU cells and the shelf-text cells together, then paste into the input. The first column becomes the encoded value and the second column becomes caption text." },
+        { "title": "Read the validation report", "body": "Rows that break a rule are flagged by their original 1-based line number with the rule that failed; valid rows keep their positions and their original row numbers." },
+        { "title": "Export and check order", "body": "Export the batch and confirm the first, middle and last files follow the same order as the pasted rows, each named so it traces back to its source line." }
+      ],
+      "table": {
+        "caption": "Example receiving rows and what each line should produce",
+        "columns": ["Original line", "SKU (column 1)", "Shelf text (column 2)", "Expected result"],
+        "rows": [
+          { "cells": ["1", "SKU-1001", "Aisle 3 · Bay A", "Valid Code 128 barcode, caption shown beside bars"] },
+          { "cells": ["2", "SKU-1002", "Aisle 3 · Bay B", "Valid, exported after line 1 in input order"] },
+          { "cells": ["3", "SKU-1003", "Aisle 4 · Bay C", "Valid, third in the export"] },
+          { "cells": ["4", "SKU 1004", "Aisle 4 · Bay D", "Valid: spaces are kept characters in Code 128"] },
+          { "cells": ["5", "", "Aisle 5 · Bay E", "Flagged: an empty value breaks the rule, reported as original line 5"] }
+        ]
+      }
+    },
+    {
+      "id": "format-choice",
+      "title": "Choosing Code 128, EAN-13 or UPC-A for a stock row",
+      "body": "The decision is about who issued the number, not about preference. Internal shelf labels carry codes your own team defined, so Code 128 fits: it accepts printable ASCII characters, keeps spaces and hyphens, and only requires the value to be non-empty. Supplier retail numbers are a different job: EAN-13 needs exactly 12 digits (the check digit is calculated for you) or 13 digits including a correct check digit, and UPC-A needs 11 or 12 digits, digits only. If a value in your stock list contains a letter or a hyphen, it cannot be a retail GTIN row — it belongs in a Code 128 batch.",
+      "table": {
+        "caption": "Which format a kind of stock row belongs in",
+        "columns": ["Row in your list", "Right format", "Rule the tool applies"],
+        "rows": [
+          { "cells": ["Internal SKU such as SKU-1042", "Code 128", "Printable ASCII only, spaces and hyphens kept, value must be non-empty"] },
+          { "cells": ["Supplier EAN with 12 digits", "EAN-13", "Digits only; the 13th check digit is calculated"] },
+          { "cells": ["Supplier EAN already 13 digits", "EAN-13", "Digits only; the provided check digit must be correct"] },
+          { "cells": ["UPC supplier number with 11 or 12 digits", "UPC-A", "Digits only, 11 or 12 digits"] },
+          { "cells": ["Anything with letters, hyphens or spaces meant as a GTIN", "Not a retail GTIN", "Move it to a Code 128 batch or ask the supplier for the numeric GTIN"] }
+        ]
+      }
+    },
+    {
+      "id": "spreadsheet-prep",
+      "title": "Preparing spreadsheet columns without losing source row numbers",
+      "body": "Clean the sheet before pasting, because the validation report points at the line numbers of the pasted text, not at your spreadsheet's row numbering. If you delete a header row or reorder lines after a failed run, the reported line number still refers to the text you pasted, so keep the paste and the correction in the same order. Sorting, filtering or inserting columns in the sheet between runs changes which physical line a value sits on, and a fix applied to the wrong line wastes a printing round.",
+      "steps": [
+        { "title": "Freeze the paste order", "body": "Decide the row order once, then leave it unchanged until the batch has exported; the export follows that order and names files by their original row numbers." },
+        { "title": "Keep one value per cell", "body": "Do not merge cells or stack two SKUs in one cell with a line break; each pasted line is one barcode value, and a broken cell becomes two flagged rows." },
+        { "title": "Correct at the reported line", "body": "When the report flags original line 7, count plain text lines from the top of what you pasted — including any header line you included — and fix that line, not a spreadsheet row number." }
+      ]
+    },
+    {
+      "id": "import-limits",
+      "title": "Pasting tab-separated text versus importing CSV or Excel",
+      "body": "Three routes bring a stock list in. A direct paste from Excel or Google Sheets arrives tab-separated, which counts as the accepted CSV form of comma or tab separated values, and the second column becomes caption text automatically. A CSV file upload works the same way when the file is comma or tab separated. An Excel workbook upload accepts .xls and .xlsx files up to 5 MB, which comfortably covers the row counts a warehouse sheet reaches. Whichever route you take, the rows are read in file order and keep their original line numbers in every report.",
+      "items": [
+        { "title": "Paste for a quick correction", "body": "Best when you are re-running a handful of fixed rows from an open sheet." },
+        { "title": "CSV for an export from another system", "body": "Comma or tab separated files import with their two columns read the same as a paste." },
+        { "title": "Excel up to 5 MB for the working workbook", "body": "XLS and XLSX uploads read the sheet directly, so no intermediate export step is needed." }
+      ]
+    },
+    {
+      "id": "ascii-pitfalls",
+      "title": "Printable-ASCII pitfalls that flag otherwise good rows",
+      "body": "Code 128 accepts printable ASCII characters only. Rows copied from word processors, PDFs or messaging apps often carry characters that look harmless but are not printable ASCII: curly quotes instead of straight ones, a non-breaking space instead of a normal one, or a CJK character pasted in from a translated note. Each of those breaks the rule and is flagged by its original line number. A trailing space at the end of a value, by contrast, is a kept character in Code 128, so a row with one is valid — check whether that trailing space really belongs on the printed label before accepting it.",
+      "table": {
+        "caption": "Characters that decide whether a Code 128 row is valid",
+        "columns": ["Pasted value", "Verdict", "Why"],
+        "rows": [
+          { "cells": ["SKU-1001", "Valid", "Hyphen is printable ASCII and is kept"] },
+          { "cells": ["SKU 1001", "Valid", "The space is kept as part of the value"] },
+          { "cells": ["SKU“1001” with curly quotes", "Flagged", "Curly quotes are not printable ASCII"] },
+          { "cells": ["SKU-1001 with a CJK character such as 货", "Flagged", "Non-ASCII characters break the Code 128 rule"] },
+          { "cells": ["An empty line", "Flagged", "A Code 128 value must be non-empty; the report names the original line"] }
+        ]
+      }
+    },
+    {
+      "id": "hyphens-and-spaces",
+      "title": "When hyphens and spaces are valid, and when they are not",
+      "body": "For Code 128, hyphens and spaces inside a value are ordinary kept characters, so SKU-1001 and SKU 1001 are both valid and print exactly as typed. The same characters are fatal in the digit-only retail formats: EAN-13 removes spaces and hyphens and then requires digits only, with 12 digits for check-digit calculation or 13 including a correct check digit, and UPC-A accepts 11 or 12 digits, digits only. This is why one mixed list can contain both valid Code 128 rows and flagged retail rows; the report tells you which rule each failing line broke, so you can split the list into the right batch instead of guessing.",
+      "items": [
+        { "title": "Kept, not stripped", "body": "Code 128 preserves spaces and hyphens, so what you paste is what the bars encode and the caption shows." },
+        { "title": "Removed, then counted", "body": "EAN-13 strips spaces and hyphens before counting digits, so a 13-digit string with a space may still pass once the separator is removed." },
+        { "title": "Reported, not silently dropped", "body": "A row that fails after cleanup is reported by its original 1-based line number with the rule it broke." }
+      ]
+    },
+    {
+      "id": "partial-failures",
+      "title": "Handling partial failures and re-running corrected rows",
+      "body": "A flagged row never blocks the rest of the batch: valid rows keep generating and exporting in input order with their original row numbers. Treat a run with flagged lines as a partial print. Export the valid barcodes, print what you need now, then correct only the flagged values in your stock list and run the corrected rows as their own batch. Because the report carries the original 1-based line number and the broken rule, the fix is a lookup, not a re-read of the whole list.",
+      "steps": [
+        { "title": "Read each flagged line", "body": "Note the original line number and the rule named, for example an empty value or a non-ASCII character." },
+        { "title": "Export the valid remainder", "body": "Valid rows keep input order and original row numbers, so the partial batch is still traceable to the sheet." },
+        { "title": "Fix and re-run", "body": "Correct the reported lines in the sheet, paste or import again, and confirm the previously flagged lines now validate before printing the second batch." }
+      ]
+    },
+    {
+      "id": "export-choice",
+      "title": "ZIP of PNGs, SVG, or a print-ready PDF for a shelf workflow",
+      "body": "The export formats suit different moments of a stockroom job. A ZIP of PNG files is the everyday choice: one image per row, in input order, named by original row number, ready to drop into a label template one at a time. SVG artwork scales without rough edges when a label template wants vector input. The print-ready PDF label sheet is the fastest path from paste to printed sheet when you are labelling a whole bay in one go. All exports are produced locally in your browser, and every format keeps the same input order and row traceability.",
+      "table": {
+        "caption": "Picking an export for the task at hand",
+        "columns": ["Situation", "Export", "What you get"],
+        "rows": [
+          { "cells": ["Labelling a whole delivery in one print run", "Print-ready PDF", "One ordered label sheet generated in the browser"] },
+          { "cells": ["Feeding a label template that takes images", "ZIP of PNGs", "One PNG per valid row, ordered and named by original row number"] },
+          { "cells": ["A template that wants vector art", "SVG", "Individual SVG files that scale cleanly on larger shelf labels"] },
+          { "cells": ["Reprinting a single corrected row", "Single PNG", "One file for the one row you fixed, in seconds"] }
+        ]
+      }
+    },
+    {
+      "id": "local-privacy",
+      "title": "Unpublished stock counts stay on your device",
+      "body": "Processing happens locally in your browser. Nothing about your stock list — the SKU values, the shelf text, the supplier lists behind them, or the counts you have not published yet — is uploaded, stored on a server, or visible to anyone else. Close the tab and the working copy is gone; what remains is whatever you exported. That matters for a warehouse where next quarter's layout, unannounced deliveries and supplier pricing all sit in the same workbook, and it is why the tool works the same on a shop floor laptop with a weak connection as on a desk machine.",
+      "items": [
+        { "title": "No upload of list contents", "body": "Paste, import, validation and export all run on your device." },
+        { "title": "No server copy of captions", "body": "Shelf text in the second column never leaves the browser either." },
+        { "title": "Works offline once loaded", "body": "Because the batch runs locally, the page does not depend on a round trip per row." }
+      ]
+    },
+    {
+      "id": "verification-checklist",
+      "title": "A shelf-label verification checklist before the print run",
+      "body": "A few minutes of checking catches a mislabelled bay before it exists. Work down this list after generating and again after printing, using the actual exported files rather than the on-screen preview for the last two steps.",
+      "steps": [
+        { "title": "Scan the first label", "body": "Confirm the first exported barcode reads back as the first pasted SKU, and that its caption matches the shelf text on that original line." },
+        { "title": "Scan a middle label", "body": "A middle row catches ordering mistakes the first label cannot; check it against its original row number in the sheet." },
+        { "title": "Scan the last label", "body": "The last file should match the last valid row — if the batch had a flagged final line, the last export is the last valid one, not the flagged one." },
+        { "title": "Read every caption", "body": "Check that the human-readable second-column text on each printed label matches the sheet line it came from, in the same order." }
+      ]
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Troubleshooting validation messages and export order questions",
+      "body": "Most problems in a stock-list batch come down to one of the cases below. Each is resolved by reading the report's line number, checking the value against the rule, and re-running the corrected rows.",
+      "table": {
+        "caption": "Common messages and what to do",
+        "columns": ["What you see", "Cause", "Fix"],
+        "rows": [
+          { "cells": ["A row flagged as empty", "A blank line in the paste or an empty cell in the sheet", "Fill the value on that original line, or delete the blank line and paste again"] },
+          { "cells": ["A row flagged as non-ASCII", "Curly quotes, a non-breaking space or a CJK character in the value", "Replace the character with a printable ASCII one and re-run"] },
+          { "cells": ["A digits-only rule fails on a Code 128-looking value", "The row is an EAN-13 or UPC-A retail number, not an internal SKU", "Switch that batch to the matching retail format, or move the row to a Code 128 run"] },
+          { "cells": ["A hyphen row fails in EAN-13", "EAN-13 removes spaces and hyphens and then needs digits only, 12 or 13 with a correct check digit", "Remove the hyphen at the source or use Code 128 for that internal value"] },
+          { "cells": ["Export order looks different from the sheet", "Flagged rows do not export, so valid files follow the order of valid rows only", "Compare against original row numbers, fix flagged lines and re-run the full list"] }
+        ]
+      }
     }
   ]
 }
