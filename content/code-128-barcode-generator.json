@@ -1,0 +1,34 @@
+{
+  "title": "Code 128 Barcode Generator for Batch Lists",
+  "description": "Generate Code 128 barcodes in bulk from pasted rows, CSV or Excel. Validate each row, keep input order, export PNG, SVG, ZIP or print-ready PDF.",
+  "h1": "Code 128 barcodes for a whole list of internal codes",
+  "heroText": "Use the bulk generator below with Code 128 already selected for SKUs, asset tags and other internal codes. Paste one value per row or import CSV or Excel, add an optional label column, fix only the rows flagged by validation, and export the valid barcodes in their original order. The format switch stays on the same screen if you need EAN-13 or UPC-A instead.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "paste-list",
+      "title": "Paste internal codes or import a spreadsheet",
+      "body": "Input works as it does on the main bulk tool: enter one barcode value per row, or upload a CSV or Excel file. Add an optional second column when each barcode needs human-readable label text beside the bars. Code 128 is selected for this list job, and the same screen still switches to EAN-13 or UPC-A when the values in your file belong to a retail format."
+    },
+    {
+      "id": "row-validation",
+      "title": "Fix flagged rows without losing your place",
+      "body": "Every row is checked before export. A row that fails is flagged with its original line number and the rule it broke, so you can return to the matching line in your spreadsheet. Valid rows keep their positions and are neither dropped nor reordered; once you correct the problem rows, only those entries need to be fixed."
+    },
+    {
+      "id": "exports",
+      "title": "Export in input order with a trail back to each row",
+      "body": "Download the batch as a ZIP of PNG files, save individual SVG or PNG artwork, or export a print-ready PDF. All output is generated in your browser in input order. File naming and the original row reference keep each result traceable to its source row, so a printed label can be checked against the spreadsheet it came from."
+    },
+    {
+      "id": "code-128-use",
+      "title": "When Code 128 fits, and what the tool does not do",
+      "body": "Code 128 suits alphanumeric internal identifiers such as SKUs, asset tags and warehouse references. EAN-13 and UPC-A are retail GTIN formats, so choose those only for values belonging to that retail numbering job. This tool draws barcode images from values you supply; it does not issue, register or assign any code. For the general batch workflow, open the [main bulk barcode generator](/). For a stockkeeping setup, use the [inventory SKU preset](/barcode-generator-for-inventory/). For books with ISBN values, use the [ISBN book barcode page](/barcode-creator-for-books/)."
+    },
+    {
+      "id": "generate",
+      "title": "Run your Code 128 list",
+      "body": "Return to the embedded tool, paste your internal codes and confirm the validation results before exporting."
+    }
+  ]
+}

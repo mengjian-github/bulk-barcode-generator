@@ -48,7 +48,7 @@
     {
       "id": "ready-to-generate",
       "title": "Turn your stock list into labels",
-      "body": "Paste your SKU list into the tool at the top of this page and choose Generate to produce the batch."
+      "body": "Paste your SKU list into the tool at the top of this page and choose Generate to produce the batch. For a closer look at the format these rows use — how a value becomes bars, and what row validation catches before export — the [Code 128 barcode generator](/code-128-barcode-generator/) covers the format on its own page."
     }
   ]
 }

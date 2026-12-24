@@ -10,6 +10,7 @@ import { ContactPage } from "./ContactPage";
 import { CookiesPage } from "./CookiesPage";
 import { MethodologyPage } from "./MethodologyPage";
 import { BooksBarcodePage } from "./BooksBarcodePage";
+import { Code128BarcodePage } from "./Code128BarcodePage";
 import { InventoryBarcodePage } from "./InventoryBarcodePage";
 import { PricingPage } from "./PricingPage";
 import { PrivacyPage } from "./PrivacyPage";
@@ -34,6 +35,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/methodology/": MethodologyPage,
   "/barcode-creator-for-books/": BooksBarcodePage,
   "/barcode-generator-for-inventory/": InventoryBarcodePage,
+  "/code-128-barcode-generator/": Code128BarcodePage,
   "/pricing/": PricingPage,
   "/privacy/": PrivacyPage,
   "/refund/": RefundPage,

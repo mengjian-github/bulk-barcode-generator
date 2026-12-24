@@ -305,6 +305,17 @@
       "navLabel": "For Inventory",
       "lastModified": "2026-12-23",
       "canonical": "/barcode-generator-for-inventory/"
+    },
+    {
+      "path": "/code-128-barcode-generator/",
+      "contentKey": "code-128-barcode-generator",
+      "role": "tool_variant",
+      "title": "Code 128 Barcode Generator for Batch Lists",
+      "description": "Generate Code 128 barcodes in bulk from pasted rows, CSV or Excel. Validate each row, keep input order, export PNG, SVG, ZIP or print-ready PDF.",
+      "index": true,
+      "navLabel": "Code 128",
+      "lastModified": "2026-12-24",
+      "canonical": "/code-128-barcode-generator/"
     }
   ],
   "nav": [
@@ -323,6 +334,10 @@
     {
       "label": "For Inventory",
       "href": "/barcode-generator-for-inventory/"
+    },
+    {
+      "label": "Code 128",
+      "href": "/code-128-barcode-generator/"
     }
   ],
   "navGroups": [],
@@ -1350,6 +1365,10 @@
         {
           "label": "Book Barcode Creator",
           "href": "/barcode-creator-for-books/"
+        },
+        {
+          "label": "Code 128",
+          "href": "/code-128-barcode-generator/"
         }
       ]
     },
