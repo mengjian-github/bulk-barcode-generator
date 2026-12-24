@@ -118,7 +118,7 @@
           { "cells": ["SKU-1001", "Valid", "Hyphen is printable ASCII and is kept"] },
           { "cells": ["SKU 1001", "Valid", "The space is kept as part of the value"] },
           { "cells": ["SKU“1001” with curly quotes", "Flagged", "Curly quotes are not printable ASCII"] },
-          { "cells": ["SKU-1001 with a CJK character such as 货", "Flagged", "Non-ASCII characters break the Code 128 rule"] },
+          { "cells": ["SKU-1001 with a non-ASCII character such as é", "Flagged", "Non-ASCII characters break the Code 128 rule"] },
           { "cells": ["An empty line", "Flagged", "A Code 128 value must be non-empty; the report names the original line"] }
         ]
       }
