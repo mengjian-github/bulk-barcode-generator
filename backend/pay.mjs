@@ -246,6 +246,141 @@ async function currentSubscription(env, userSub) {
   return env.DB.prepare("SELECT * FROM subscriptions WHERE user_sub=? ORDER BY updated_at DESC LIMIT 1").bind(userSub).first();
 }
 
+// Stripe's own webhook and the platform relay both deliver an already
+// verified event here, so the fulfillment logic lives in this one function:
+// no Stripe-Signature or OWNER_RELAY_SECRET check runs inside it. Every order,
+// buyer, plan, price, currency, refund and entitlement rule below is applied
+// the same way whichever route delivered the event, and the write set is
+// recorded under the event id in the same batch, so a retry (or the same event
+// arriving twice on two routes) lands on the already recorded row and changes
+// nothing twice.
+export async function fulfillStripeEvent(event, env) {
+  if (!env?.DB) throw new Error("database_missing");
+  if (event?.livemode === true && !liveKey(keyFor(env, mode))) {
+    throw new Error("event_requires_live_key");
+  }
+  const object = event?.data?.object;
+  const type = String(event?.type || "");
+  if (!object || !type) return ok({ received: true });
+  const key = keyFor(env, mode);
+  if (!key && (type === "checkout.session.completed" || type === "checkout.session.expired" || type === "invoice.payment_succeeded" || type === "invoice.payment_failed")) {
+    return { received: false };
+  }
+  const ref = value => typeof value === "string" ? value : value?.id;
+  const iso = seconds => seconds ? new Date(seconds * 1000).toISOString() : null;
+  const seen = await env.DB.prepare("SELECT 1 FROM stripe_webhook_events WHERE provider_event_id=?").bind(event.id).first();
+  if (seen) return ok({ received: true, duplicate: true });
+
+  let effects = [];
+  if (type === "checkout.session.completed") {
+    if (!compatible(env, object, ref(object.metadata?.shipsite_tier_id), ref(object.customer) || ref(object.customer_details?.email))) return ok({ received: true });
+    if (object.payment_status === "unpaid") return ok({ received: true });
+    const orderId = ref(object.metadata?.order_id);
+    const order = orderId && await env.DB.prepare("SELECT * FROM orders WHERE id=? AND provider='stripe'").bind(orderId).first();
+    if (!order) return ok({ received: true });
+    if (order.status === "paid") return ok({ received: true, duplicate: true });
+    if (order.tier_id !== object.metadata?.shipsite_tier_id) throw new Error("order_tier_mismatch");
+    if (order.billing_period !== object.metadata?.billing_period) throw new Error("order_period_mismatch");
+    const buyer = ref(object.customer) || object.customer_details?.email || order.user_sub;
+    if (order.user_sub && buyer && order.user_sub !== buyer) throw new Error("order_buyer_mismatch");
+    const currency = String(object.currency || order.currency || "").toLowerCase();
+    if (currency !== order.currency) throw new Error("order_currency_mismatch");
+    const amountUsd = paidAmountUsd(object);
+    if (amountUsd !== order.amount_usd) throw new Error("order_amount_mismatch");
+    const expiresAt = iso(object.expires_at);
+    if (!expiresAt || expiresAt < now()) return ok({ received: true });
+    effects = [
+      env.DB.prepare("UPDATE orders SET status='paid', stripe_checkout_session_id=?, stripe_customer_id=?, stripe_subscription_id=?, paid_at=?, updated_at=? WHERE id=? AND status='pending'").bind(ref(object.id), ref(object.customer), ref(object.subscription), now(), now(), order.id),
+      env.DB.prepare("INSERT OR IGNORE INTO user_tiers(user_sub,tier_id,source_order_id,created_at) VALUES(?,?,?,?)").bind(order.user_sub, order.tier_id, order.id, now()),
+      env.DB.prepare("INSERT OR IGNORE INTO webhook_effects(provider_event_id,order_id,kind,created_at) VALUES(?,?,?,?)").bind(event.id, order.id, "paid", now()),
+    ];
+  } else if (type === "invoice.payment_succeeded") {
+    if (!compatible(env, object, ref(object.lines?.data?.[0]?.metadata?.shipsite_tier_id), ref(object.customer))) return ok({ received: true });
+    const orderId = ref(object.metadata?.order_id);
+    const order = orderId && await env.DB.prepare("SELECT * FROM orders WHERE id=? AND provider='stripe'").bind(orderId).first();
+    const lines = Array.isArray(object.lines?.data) ? object.lines.data : [];
+    const lineTier = ref(lines[0]?.metadata?.shipsite_tier_id);
+    const plan = orderId ? catalogPlan(order?.tier_id, order?.billing_period, env) : catalogPlan(lineTier, "month", env);
+    if (!plan) return ok({ received: true });
+    const amountUsd = Number(object.amount_paid ?? 0) / 100;
+    const sameMode = liveKey(keyFor(env, mode)) === Boolean(event.livemode);
+    if (sameMode && order && order.livemode === Boolean(event.livemode) && order.amount_usd === amountUsd) {
+      if (order.status === "paid" && order.stripe_checkout_session_id) {
+        return ok({ received: true, duplicate: true });
+      }
+      if (order.status !== "pending") return ok({ received: true });
+      effects = [
+        env.DB.prepare("UPDATE orders SET status='paid', stripe_checkout_session_id=?, stripe_customer_id=?, stripe_subscription_id=?, paid_at=?, updated_at=? WHERE id=? AND status='pending'").bind(ref(object.parent), ref(object.customer), ref(object.subscription), now(), now(), order.id),
+        env.DB.prepare("INSERT OR IGNORE INTO user_tiers(user_sub,tier_id,source_order_id,created_at) VALUES(?,?,?,?)").bind(order.user_sub, order.tier_id, order.id, now()),
+        env.DB.prepare("INSERT OR IGNORE INTO webhook_effects(provider_event_id,order_id,kind,created_at) VALUES(?,?,?,?)").bind(event.id, order.id, "paid", now()),
+      ];
+    } else if (!order) {
+      const periodEnd = Number(object.lines?.data?.[0]?.period?.end) || Math.floor(Date.now() / 1000) + 30 * 86400;
+      const fallbackSub = ref(object.subscription);
+      const orderId = uid();
+      const userSub = ref(object.customer) || "";
+      const storedAmount = Number.isFinite(amountUsd) && amountUsd >= 0 ? amountUsd : 0;
+      effects = [
+        env.DB.prepare("INSERT OR IGNORE INTO orders(id,user_sub,plan_id,tier_id,billing_period,amount_usd,currency,status,provider,provider_session_id,provider_customer_id,provider_subscription_id,provider_event_id,created_at,paid_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+          .bind(orderId, userSub, plan.id, plan.tierId, plan.period, storedAmount, plan.currency, "paid", "stripe", ref(object.parent), ref(object.customer), fallbackSub, event.id, now(), now(), now()),
+        env.DB.prepare("INSERT OR IGNORE INTO user_tiers(user_sub,tier_id,source_order_id,created_at) VALUES(?,?,?,?)").bind(userSub, plan.tierId, orderId, now()),
+        env.DB.prepare("INSERT OR IGNORE INTO subscriptions(id,user_sub,tier_id,provider,provider_subscription_id,price_id,order_id,status,current_period_start,current_period_end,created_at,updated_at) VALUES(?,?,?,?,?,?,?, 'active', ?,?,?,?,?)")
+          .bind(uid(), userSub, plan.tierId, "stripe", fallbackSub, ref(object.lines?.data?.[0]?.price), orderId, iso(object.lines?.data?.[0]?.period?.start), iso(periodEnd), now(), now()),
+        env.DB.prepare("INSERT OR IGNORE INTO webhook_effects(provider_event_id,order_id,kind,created_at) VALUES(?,?,?,?)").bind(event.id, orderId, "paid", now()),
+      ];
+    } else {
+      return ok({ received: true });
+    }
+  } else if (type === "invoice.payment_failed") {
+    if (!compatible(env, object, ref(object.lines?.data?.[0]?.metadata?.shipsite_tier_id), ref(object.customer))) return ok({ received: true });
+    const orderId = ref(object.metadata?.order_id);
+    const order = orderId && await env.DB.prepare("SELECT * FROM orders WHERE id=? AND provider='stripe'").bind(orderId).first();
+    if (!order) return ok({ received: true });
+    if (order.livemode !== Boolean(event.livemode)) throw new Error("livemode_mismatch");
+    const failedAt = iso(object.created) || now();
+    effects = [
+      env.DB.prepare("UPDATE orders SET status='failed', updated_at=? WHERE id=? AND status='pending'").bind(failedAt, order.id),
+      env.DB.prepare("INSERT OR IGNORE INTO webhook_effects(provider_event_id,order_id,kind,created_at) VALUES(?,?,?,?)").bind(event.id, order.id, "payment_failed", now()),
+    ];
+  } else if (type === "checkout.session.expired") {
+    const orderId = ref(object.metadata?.order_id);
+    if (!orderId) return ok({ received: true });
+    const order = await env.DB.prepare("SELECT * FROM orders WHERE id=? AND provider='stripe'").bind(orderId).first();
+    if (!order || order.status !== "pending" || order.livemode !== Boolean(event.livemode)) return ok({ received: true });
+    effects = [
+      env.DB.prepare("UPDATE orders SET status='expired', updated_at=? WHERE id=? AND status='pending'").bind(now(), order.id),
+      env.DB.prepare("INSERT OR IGNORE INTO webhook_effects(provider_event_id,order_id,kind,created_at) VALUES(?,?,?,?)").bind(event.id, order.id, "expired", now()),
+    ];
+  } else if (type.startsWith("customer.subscription.")) {
+    if (!compatible(env, object, ref(object.metadata?.shipsite_tier_id), ref(object.customer))) return ok({ received: true });
+    const orderId = ref(object.metadata?.order_id);
+    const tierId = ref(object.metadata?.shipsite_tier_id);
+    const subscriptionId = ref(object.id);
+    if (!subscriptionId) return ok({ received: true });
+    const subscription = orderId ? await env.DB.prepare("SELECT * FROM subscriptions WHERE order_id=? AND provider='stripe'").bind(orderId).first()
+      : await env.DB.prepare("SELECT * FROM subscriptions WHERE provider_subscription_id=? AND provider='stripe'").bind(subscriptionId).first();
+    if (!subscription) return ok({ received: true });
+    if (subscription.tier_id !== tierId) throw new Error("subscription_tier_mismatch");
+    const status = ["active", "trialing", "past_due", "canceled", "incomplete", "incomplete_expired", "unpaid", "paused"].includes(object.status) ? object.status : subscription.status;
+    const ends = iso(object.ended_at || object.canceled_at || object.cancel_at_period_end && object.current_period_end);
+    const effects = [
+      env.DB.prepare("UPDATE subscriptions SET status=?, current_period_start=?, current_period_end=?, cancel_at_period_end=?, canceled_at=?, updated_at=? WHERE id=? AND provider='stripe'").bind(status, iso(object.start_date), iso(object.current_period_end), object.cancel_at_period_end ? 1 : 0, ends, now(), subscription.id),
+      env.DB.prepare("UPDATE orders SET stripe_subscription_id=?, updated_at=? WHERE id=? AND status='paid' AND (stripe_subscription_id IS NULL OR stripe_subscription_id='')").bind(subscriptionId, now(), subscription.order_id),
+      env.DB.prepare("INSERT OR IGNORE INTO webhook_effects(provider_event_id,order_id,kind,created_at) VALUES(?,?,?,?)").bind(event.id, subscription.order_id || "", `subscription_${status}`, now()),
+    ];
+    if (status === "canceled" || status === "incomplete_expired" || status === "unpaid") {
+      effects.push(env.DB.prepare("DELETE FROM user_tiers WHERE user_sub=? AND tier_id=? AND source_order_id=?").bind(subscription.user_sub, subscription.tier_id, subscription.order_id || ""));
+    }
+    return commitEvent(env, event, effects);
+  } else if (type.startsWith("charge.refunded") || type === "refund.updated" || type === "charge.dispute.closed") {
+    effects = await refundEffects(env, event, mode);
+  } else {
+    return ok({ received: true });
+  }
+  if (!effects.length) return ok({ received: true });
+  return commitEvent(env, event, effects);
+}
+
 export async function handlePay(request, env, url) {
   const path = url.pathname;
   if (path === "/api/pay/plan" && request.method === "GET") {

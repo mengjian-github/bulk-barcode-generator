@@ -62,16 +62,33 @@ export async function handleAuth(request, env, url) {
     }
   }
   if (path === "/api/auth/me" && request.method === "GET") {
-    const user = await currentUser(request, env);
-    if (!user) return fail("unauthorized", "Sign in required.", 401);
-    const sub = await env.DB.prepare("SELECT tier FROM subscriptions WHERE user_sub=? AND status IN('active','trialing','past_due') ORDER BY created_at DESC LIMIT 1").bind(user.id).first();
-    const plan = sub?.tier?.startsWith("team") ? "team" : sub?.tier?.startsWith("pro") ? "pro" : "free";
-    return json({ signedIn: true, authenticated: true, user: publicUser(user), plan, subscription: plan !== "free" });
+    // The session is the authority for who is signed in: a row in
+    // shipsite_sessions (written by the platform auth module) with an
+    // unexpired token hash. The users table is only where the profile lives,
+    // so a session created there answers on its own.
+    const token = cookiesOf(request).shipsite_session;
+    const session = token && env.DB
+      ? await env.DB.prepare("SELECT user_sub, user_email FROM shipsite_sessions WHERE token_hash=? AND expires_at>?").bind(sha256(token), now()).first()
+      : null;
+    if (!session) return json({ signedIn: false, authenticated: false }, 401);
+    const profile = await env.DB.prepare("SELECT sub, email, name, image, plan FROM users WHERE sub=?").bind(session.user_sub).first();
+    const sub = await env.DB.prepare("SELECT tier FROM subscriptions WHERE user_sub=? AND status IN('active','trialing','past_due') ORDER BY created_at DESC LIMIT 1").bind(session.user_sub).first();
+    const plan = sub?.tier?.startsWith("team") ? "team" : sub?.tier?.startsWith("pro") ? "pro" : (profile?.plan || "free");
+    const user = {
+      sub: session.user_sub,
+      email: session.user_email || profile?.email || null,
+      name: profile?.name || null,
+      picture: profile?.image || null,
+    };
+    return json({ signedIn: true, authenticated: true, user, plan, subscription: plan !== "free" });
   }
   if (path === "/api/auth/logout" && request.method === "POST") {
     const token = cookiesOf(request).shipsite_session;
     if (token) await env.DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash=?").bind(sha256(token)).run();
-    const destination = request.headers.get("x-requested-with") !== "fetch" && request.headers.get("accept")?.includes("text/html") ? redirect("/", 303) : ok({ signedIn: false });
+    // A browser navigation gets the 303 the plan asks for; a fetch call gets
+    // its JSON. Both clear the session cookies.
+    const browser = request.headers.get("sec-fetch-mode") === "navigate" || request.headers.get("x-requested-with") !== "fetch" && (request.headers.get("accept") || "").includes("text/html");
+    const destination = browser ? redirect("/", 303) : ok({ signedIn: false });
     return withCookies(destination, sessionCookies("", 0));
   }
   return fail("not_found", "Authentication route not found.", 404);

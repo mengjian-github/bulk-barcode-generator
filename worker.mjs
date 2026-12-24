@@ -20,7 +20,9 @@
 // script-src is sent for that response, with a console note so the gap is
 // observable.
 import { handleAuth } from "./backend/auth.mjs";
-import { handlePay } from "./backend/pay.mjs";
+import { handlePay, fulfillStripeEvent } from "./backend/pay.mjs";
+import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
 import { handleWorkspaces, handleWorkspace, handleWorkspaceItem, handleWorkspaceBatches, handleWorkspaceMembers } from "./backend/workspace.mjs";
 import { handleContact } from "./backend/contact.mjs";
 import { handleEvents } from "./backend/events.mjs";
@@ -241,6 +243,21 @@ export default {
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const requestUrl = new URL(request.url);
+
+    // Platform-owned read-only mounts. handleShipsiteAuth owns Google sign-in
+    // plus /api/auth/me and /api/auth/logout when the bridge secrets are
+    // bound, returning null otherwise so the site's handlers below answer
+    // them; handleShipsiteRelay owns only /api/pay/relay, verifying the
+    // signature before calling the site's own fulfillStripeEvent. Both run
+    // before static fallback, the catch-all 404 and handleApi.
+    const authResponse = await handleShipsiteAuth(request, env, { projectId: env.SHIPSITE_PROJECT_ID });
+    if (authResponse) return authResponse;
+
+    const relayResponse = await handleShipsiteRelay(request, env, {
+      projectId: env.SHIPSITE_PROJECT_ID,
+      fulfill: (event, e) => fulfillStripeEvent(event, e),
+    });
+    if (relayResponse) return relayResponse;
     // The production Worker's workers.dev address is only an alternate entry
     // point: send every method, path and query to the owner's canonical host.
     // This is deliberately gated on production so preview and dev never
