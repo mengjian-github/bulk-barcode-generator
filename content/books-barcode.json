@@ -29,7 +29,7 @@
     {
       "id": "isbn-conversion",
       "title": "ISBN-10 to ISBN-13 conversion and check digits",
-      "body": "Older lists often still hold ISBN-10 values. The generator checks an ISBN-10 on its tenth position, which may be an X; only a value that passes is taken as its first nine digits with the 978 prefix, and the thirteenth and last position is recomputed for the new number, while your original input is kept in the table. An ISBN-13 row is checked on its thirteenth and last position: the first twelve digits are multiplied alternately by 1 and 3, summed, and the check digit is the value that makes the total a multiple of 10. When a row fails, the page names the rule, for example a wrong check digit or a prefix outside Bookland, so you know exactly what to correct in the spreadsheet.",
+      "body": "Older lists often still hold ISBN-10 values.\n\n**ISBN-10 rows** are checked on their tenth position, which may be an X. Only a value that passes is taken as its first nine digits with the 978 prefix, and the thirteenth and last position is recomputed for the new number, while your original input is kept in the table.\n\n**ISBN-13 rows** are checked on their thirteenth and last position: the first twelve digits are multiplied alternately by 1 and 3, summed, and the check digit is the value that makes the total a multiple of 10.\n\nWhen a row fails, the page names the rule — for example a wrong check digit or a prefix outside Bookland — so you know exactly what to correct in the spreadsheet.",
       "table": {
         "caption": "Which rows pass and which fail",
         "columns": ["Row value", "What the generator does", "Result"],
