@@ -338,6 +338,7 @@ main#main-content { color:var(--ink); font-size:17px; line-height:1.62 }
 #main-content .site-container { max-width:100%; min-width:0; width:var(--work-width); margin-inline:auto }
 #main-content .home-hero { padding-block:clamp(30px,5vh,56px) 44px; background:transparent }
 .home-title-row { text-align:center; margin-bottom:26px }
+.home-title-row h1 { margin-inline:auto }
 #main-content .home-hero h1 { font-size:clamp(34px,4vw,54px); font-weight:700; line-height:1.1; text-wrap:balance; letter-spacing:-.035em }
 #main-content .home-tool-shell { padding:0; border:1px solid #bed1cc; background:white; border-radius:16px; box-shadow:0 8px 24px #0b3c4009; scroll-margin-top:20px }
 .home-tool-shell .home-tool { display:grid; grid-template-columns:minmax(0,1fr) minmax(245px,auto); gap:18px 26px; padding:clamp(18px,2.2vw,30px); background:white; border-radius:16px; min-width:0 }
@@ -423,6 +424,7 @@ main#main-content { color:var(--ink); font-size:17px; line-height:1.62 }
 #main-content table.data-table { width:100%; border-collapse:collapse; font-size:16px; text-align:left; table-layout:fixed }
 #main-content .data-table :is(th,td) { padding:14px 16px; text-align:left; vertical-align:top; border-bottom:1px solid #dae4df; overflow-wrap:anywhere }
 #main-content .data-table th { background:#e7f0ed; color:#143a3d; font-weight:700 }
+#main-content .data-table th:first-child { min-width:120px }
 #main-content .faq-list { gap:10px }
 #main-content .faq-list summary { justify-content:space-between; gap:16px; line-height:1.4; padding-block:12px; font-size:17px; font-weight:650 }
 #main-content .faq-list summary::after { content:"+"; font-size:22px }

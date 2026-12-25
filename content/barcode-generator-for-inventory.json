@@ -110,7 +110,7 @@
     {
       "id": "ascii-pitfalls",
       "title": "Printable-ASCII pitfalls that flag otherwise good rows",
-      "body": "Code 128 accepts printable ASCII characters only. Rows copied from word processors, PDFs or messaging apps often carry characters that look harmless but are not printable ASCII: curly quotes instead of straight ones, a non-breaking space instead of a normal one, or a CJK character pasted in from a translated note. Each of those breaks the rule and is flagged by its original line number. A trailing space at the end of a value, by contrast, is a kept character in Code 128, so a row with one is valid — check whether that trailing space really belongs on the printed label before accepting it.",
+      "body": "Code 128 accepts printable ASCII characters only. Rows copied from word processors, PDFs or messaging apps often carry characters that look harmless but are not printable ASCII: curly quotes instead of straight ones, a non-breaking space instead of a normal one, or a CJK character pasted in from a translated note. Find-and-replace each one for its printable-ASCII equivalent — a straight quote, an ordinary space — and the same row validates without any other line moving. A trailing space at the end of a value, by contrast, is a kept character in Code 128, so a row with one is valid — check whether that trailing space really belongs on the printed label before accepting it.",
       "table": {
         "caption": "Characters that decide whether a Code 128 row is valid",
         "columns": ["Pasted value", "Verdict", "Why"],
@@ -195,5 +195,10 @@
         ]
       }
     }
-  ]
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "dateModified": "2026-12-14"
+  }
 }
