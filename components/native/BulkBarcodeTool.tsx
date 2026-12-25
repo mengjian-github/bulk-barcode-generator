@@ -308,7 +308,7 @@ export function BulkBarcodeTool({ language = "en", inventory = false }: { langua
           <p id="source-hint" className="field-hint">{strings.sourceHint}</p>
           <div className="file-row">
             <label className="file-picker">{strings.chooseFile}<input type="file" aria-label={strings.chooseFile} accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(event) => { void onFile(event.target.files?.[0]); event.target.value = ""; }} /></label>
-            <button className="sample-button" type="button" onClick={() => updateSource(strings.sampleRows)}>{strings.loadSample}</button>
+            <button className="sample-button" type="button" data-shipsite-sample onClick={() => updateSource(strings.sampleRows)}>{strings.loadSample}</button>
             {fileName ? <span className="file-note">{strings.selectedFile}: {fileName}</span> : null}
           </div>
         </div>

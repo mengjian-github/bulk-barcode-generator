@@ -45,7 +45,7 @@
         },
         {
           "title": "Invisible characters are the usual culprit",
-          "body": "When a row looks fine on screen but fails validation, the cause is almost always a character you cannot see: a smart quote in place of a straight apostrophe, a non-breaking space pasted from a report, or a trailing character copied from a PDF. Retype the value or paste it as plain text, and the row passes."
+          "body": "When a row looks fine on screen but fails validation, the cause is almost always a character you cannot see: a smart quote in place of a straight apostrophe, a non-breaking space pasted from a report, or a trailing character copied from a PDF. A non-breaking space is character U+00A0: find-and-replace on it in your sheet clears a whole column of flagged rows in one pass."
         }
       ]
     },
@@ -128,7 +128,7 @@
     {
       "id": "export-order",
       "title": "Export formats and filename traceability",
-      "body": "A finished batch exports as a ZIP of PNG files, as individual PNG or SVG artwork, or as a print-ready PDF. Files come out in input order, and each name carries its original row reference, so ZIP entry 12 belongs to source row 12 regardless of how many rows were flagged along the way. That numbering is what makes a printed batch auditable: pull any label off the sheet, read the filename or the caption, and you are one row number away from the exact line in the spreadsheet it was generated from. SVG is the format to reach for when a design tool will place the bars at a specific size; PNG suits direct printing from an image viewer; the PDF collects the whole batch into one print job in row order.",
+      "body": "Every format comes from the export panel beside the results — nothing to install and no second tool. Files come out in input order, and each name carries its original row reference, so ZIP entry 12 belongs to source row 12 regardless of how many rows were flagged along the way. That numbering is what makes a printed batch auditable: pull any label off the sheet, read the filename or the caption, and you are one row number away from the exact line in the spreadsheet it was generated from. SVG is the format to reach for when a design tool will place the bars at a specific size; PNG suits direct printing from an image viewer; the PDF collects the whole batch into one print job in row order.",
       "items": [
         {
           "title": "ZIP of PNGs for the printer",

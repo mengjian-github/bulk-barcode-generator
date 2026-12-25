@@ -203,7 +203,7 @@ export function BooksBarcodeTool() {
             />
           </label>
           <button className="button-secondary" type="button" onClick={() => updateSource(SAMPLE)}>
-            Try a sample
+            <span data-shipsite-sample>Try a sample</span>
           </button>
         </div>
         <div className="format-field">
