@@ -150,10 +150,7 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 .option-check input { width: 20px; height: 20px; accent-color: var(--teal); }
 .file-note { margin: 0; color: var(--muted); font-size: 14px; }
 .tool-error { margin: 0; padding: 12px 14px; border-radius: var(--radius-control); background: var(--error-soft); color: var(--error); font-weight: 700; }
-.working-state { display: grid; gap: 8px; padding: 14px; background: var(--yellow-soft); border-radius: var(--radius-control); }
-.working-state p { margin: 0; font-weight: 700; }
-.progress-track { height: 10px; overflow: hidden; border-radius: 5px; background: var(--teal-mid); }
-.progress-track span { display: block; height: 100%; background: var(--teal); transition: width 160ms ease; }
+
 .batch-result { display: grid; gap: 18px; padding: 22px; border-radius: var(--radius); background: var(--white); animation: result-in 180ms ease-out both; }
 .result-summary { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 0; }
 .result-summary div { display: grid; gap: 2px; }

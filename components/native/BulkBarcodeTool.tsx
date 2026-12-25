@@ -8,7 +8,7 @@ import { track } from "@/lib/shipsite-events";
 
 type Format = BarcodeFormat;
 type ExportFormat = "zip" | "svg" | "png" | "pdf";
-type Phase = "idle" | "working" | "success" | "error";
+type Phase = "idle" | "success" | "error";
 type Preset = { name: string; format: Format; height: number; moduleWidth: number; caption: string; showText: boolean };
 type ScanKey = "first" | "middle" | "last";
 type Strings = UiStrings["home"];
@@ -58,20 +58,11 @@ function recordBatch(fingerprint: string) {
   } catch { /* Local generation still works when storage is unavailable. */ }
 }
 
-async function prepareBatch(rowsText: string, format: Format): Promise<PreparedRow[]> {
-  return new Promise((resolve, reject) => {
-    const timeout = window.setTimeout(() => reject(new Error("generation_timeout")), 15000);
-    window.setTimeout(() => {
-      try {
-        const matrix = parseCsvText(rowsText);
-        resolve(prepareRows(matrix, format));
-      } catch (cause) {
-        reject(cause);
-      } finally {
-        window.clearTimeout(timeout);
-      }
-    }, 0);
-  });
+// Generation is synchronous: the whole batch is prepared in the click handler
+// in one pass. There is no deferred timer, no timer to cancel and nothing
+// left running on the main thread once generate() returns.
+function prepareBatch(rowsText: string, format: Format): PreparedRow[] {
+  return prepareRows(parseCsvText(rowsText), format);
 }
 
 export function BulkBarcodeTool({ language = "en", inventory = false }: { language?: string; strings?: Strings; inventory?: boolean }) {
@@ -85,7 +76,6 @@ export function BulkBarcodeTool({ language = "en", inventory = false }: { langua
   const [caption, setCaption] = useState("");
   const [showText, setShowText] = useState(true);
   const [phase, setPhase] = useState<Phase>("idle");
-  const [progress, setProgress] = useState(0);
   const [result, setResult] = useState<PreparedRow[]>([]);
   const [formatIssues, setFormatIssues] = useState<PreparedRow[]>([]);
   const [exportRow, setExportRow] = useState(0);
@@ -98,7 +88,6 @@ export function BulkBarcodeTool({ language = "en", inventory = false }: { langua
   const [presets, setPresets] = useState<Preset[]>([]);
   const [presetStatus, setPresetStatus] = useState("");
   const [scans, setScans] = useState<Record<ScanKey, boolean>>({ first: false, middle: false, last: false });
-  const resultRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -107,10 +96,6 @@ export function BulkBarcodeTool({ language = "en", inventory = false }: { langua
       if (Array.isArray(saved)) setPresets(saved.slice(0, 3));
     } catch { /* Ignore malformed local data. */ }
   }, []);
-
-  useEffect(() => {
-    if (result.length && (phase === "success" || phase === "error")) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [phase, result]);
 
   useEffect(() => {
     setScans({ first: false, middle: false, last: false });
@@ -127,7 +112,12 @@ export function BulkBarcodeTool({ language = "en", inventory = false }: { langua
   const singleImage = exportFormat === "png" || exportFormat === "svg";
   const invalidRows = result.filter((row) => !rowIsValid(row));
   const summary = result.length ? `${validRows.length === 1 ? fill(strings.validSummary, { count: 1 }) : fill(strings.validSummaryPlural, { count: validRows.length })} · ${invalidRows.length === 1 ? fill(strings.rejectedSummary, { count: 1 }) : fill(strings.rejectedSummaryPlural, { count: invalidRows.length })}` : "";
-  const visibleRows = [...validRows.slice(0, 6), ...invalidRows].sort((a, b) => a.originalRow - b.originalRow);
+  // The on-page preview stays small and bounded: a handful of figures, never
+  // one per row of the batch. The full batch still exports as a ZIP/PDF.
+  const validPreviewRows = validRows.slice(0, 6);
+  const invalidPreviewRows = invalidRows.slice(0, 3);
+  const previewOverflow = Math.max(0, validRows.length - validPreviewRows.length) + Math.max(0, invalidRows.length - invalidPreviewRows.length);
+  const visibleRows = [...validPreviewRows, ...invalidPreviewRows].sort((a, b) => a.originalRow - b.originalRow);
 
   function changeFormat(next: Format) {
     if (next === format) return;
@@ -137,7 +127,6 @@ export function BulkBarcodeTool({ language = "en", inventory = false }: { langua
     setFormatIssues([]);
     setError("");
     setPhase("idle");
-    setProgress(0);
     if (rowsText.trim() && sourceCount <= 100) {
       try {
         const rechecked = prepareRows(parseCsvText(rowsText), next);
@@ -165,7 +154,7 @@ export function BulkBarcodeTool({ language = "en", inventory = false }: { langua
   async function onFile(file?: File) {
     if (!file) return;
     const current = ++revision.current;
-    if (phase === "working") setPhase("idle");
+    setPhase("idle");
     setError("");
     try {
       const text = rowsAsCsv(await parseSpreadsheet(file));
@@ -182,7 +171,7 @@ export function BulkBarcodeTool({ language = "en", inventory = false }: { langua
     }
   }
 
-  async function generate() {
+  function generate() {
     const current = ++revision.current;
     setFormatIssues([]);
     setExportRow(0);
@@ -207,18 +196,14 @@ export function BulkBarcodeTool({ language = "en", inventory = false }: { langua
       setResult([]);
       return;
     }
-    setPhase("working");
-    setProgress(12);
     setError("");
     setExportState("");
     setResult([]);
     try {
-      setProgress(48);
-      const prepared = await prepareBatch(rowsText, format);
+      const prepared = prepareBatch(rowsText, format);
       if (revision.current !== current) return;
       setResult(prepared);
       setScans({ first: false, middle: false, last: false });
-      setProgress(100);
       setLimitWall(false);
       const valid = prepared.filter(rowIsValid).length;
       if (valid > 0 && readUsage().last !== fingerprint) recordBatch(fingerprint);
@@ -227,7 +212,6 @@ export function BulkBarcodeTool({ language = "en", inventory = false }: { langua
     } catch {
       if (revision.current !== current) return;
       setResult([]);
-      setProgress(0);
       setError(strings.generationError);
       setPhase("error");
     }
@@ -269,7 +253,6 @@ export function BulkBarcodeTool({ language = "en", inventory = false }: { langua
     setError("");
     setExportState("");
     setPhase("idle");
-    setProgress(0);
     setScans({ first: false, middle: false, last: false });
     inputRef.current?.focus();
   }
@@ -309,7 +292,7 @@ export function BulkBarcodeTool({ language = "en", inventory = false }: { langua
     try { localStorage.setItem("bbg-presets", JSON.stringify(next)); } catch { /* Keep the in-memory change. */ }
   }
 
-  const primaryLabel = phase === "working" ? strings.working : sourceCount ? fill(strings.generateAction, { count: sourceCount }) : strings.emptyAction;
+  const primaryLabel = sourceCount ? fill(strings.generateAction, { count: sourceCount }) : strings.emptyAction;
   const scanLabels: Record<ScanKey, { action: string; short: string }> = {
     first: { action: strings.scanFirst, short: strings.scanFirstShort },
     middle: { action: strings.scanMiddle, short: strings.scanMiddleShort },
@@ -354,8 +337,7 @@ export function BulkBarcodeTool({ language = "en", inventory = false }: { langua
         </div>
         {presetStatus ? <p className="field-hint" role="status">{presetStatus}</p> : null}
       </details>
-      <button className="generate-button" type="button" aria-disabled={!sourceCount || phase === "working" || exporting} aria-busy={phase === "working"} disabled={phase === "working" || exporting} onClick={() => void generate()} data-jtbd-action="barcode.generate">{primaryLabel}</button>
-      {phase === "working" ? <div className="working-state"><p>{strings.working}</p><div className="progress-track" role="progressbar" aria-label={strings.progressLabel} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><span style={{ width: `${progress}%` }} /></div></div> : null}
+      <button className="generate-button" type="button" aria-disabled={!sourceCount || exporting} disabled={exporting} onClick={() => void generate()} data-jtbd-action="barcode.generate">{primaryLabel}</button>
       {error && !(result.length && error === strings.noFiles) ? <p className="tool-error" role="alert">{error}</p> : null}
       {limitWall ? <div className="limit-wall" data-shipsite-paywall data-shipsite-moment="limit" data-shipsite-offer="pro" role="region" aria-label={strings.limitWallTitle}>
         <h3>{strings.limitWallTitle}</h3>
@@ -366,7 +348,7 @@ export function BulkBarcodeTool({ language = "en", inventory = false }: { langua
         </div>
         <p className="plan-trust-line">Cancel anytime in the billing portal. Read the <a className="text-link" href="/refund/">refund policy</a>.</p>
       </div> : null}
-      {result.length ? <div ref={resultRef} className="batch-result" data-state={validRows.length ? "success" : "error"} data-tool-output={summary} data-error-report={JSON.stringify(invalidRows.map((row) => ({ row: row.originalRow, value: row.value, reason: row.errors.join(" ") }))) } role="region" aria-label={strings.previewTitle} aria-live="polite">
+      {result.length ? <div className="batch-result" data-state={validRows.length ? "success" : "error"} data-tool-output={summary} data-error-report={JSON.stringify(invalidRows.map((row) => ({ row: row.originalRow, value: row.value, reason: row.errors.join(" ") }))) } role="region" aria-label={strings.previewTitle} aria-live="polite">
         <div><h2>{strings.previewTitle}</h2><p className="result-summary-text">{summary}</p></div>
         <dl className="result-summary"><div><dt>{strings.validStatus}</dt><dd>{validRows.length}</dd></div><div><dt>{strings.invalidStatus}</dt><dd>{invalidRows.length}</dd></div></dl>
         {validRows.length > 6 ? <p className="file-note">{fill(strings.previewNote, { shown: 6, total: validRows.length })}</p> : null}

@@ -8,12 +8,11 @@ import { MAX_FREE_ROWS_PER_BATCH, MONTHLY_FREE_BATCH_LIMIT, readStoredLimits } f
 
 const SAMPLE = "0306406152\n978-0-306-40615-7\n9781234567897";
 const PLACEHOLDER = "0306406152\n978-0-306-40615-7\n9781234567897";
-const PREVIEW_LIMIT = 12;
-const TICK_MS = 40;
+const PREVIEW_LIMIT = 4;
 const LIMITS_KEY = "bulk-barcode-limits-v1";
 
 type ExportFormat = "zip" | "svg" | "png" | "pdf";
-type Phase = "empty" | "ready" | "working" | "preview" | "limit" | "error";
+type Phase = "empty" | "ready" | "success" | "limit" | "error";
 type BookRow = { originalRow: number; raw: string; ean13: string; caption: string; valid: boolean; error: string | null };
 
 function buildRows(text: string): BookRow[] {
@@ -27,10 +26,6 @@ function buildRows(text: string): BookRow[] {
       if (!input) return { originalRow, raw, ean13: "", caption: "", valid: false, error: error ?? "This row could not be read." };
       return { originalRow, raw, ean13: input.ean13, caption: formatIsbn13(input.ean13), valid: true, error: null };
     });
-}
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 function countBatch(): void {
@@ -66,7 +61,6 @@ function BarcodeFigure({ label }: { label: LabelOptions }) {
 export function BooksBarcodeTool() {
   const [rowsText, setRowsText] = useState("");
   const [phase, setPhase] = useState<Phase>("empty");
-  const [processed, setProcessed] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [limitMessage, setLimitMessage] = useState<string | null>(null);
   const [exportFormat, setExportFormat] = useState<ExportFormat>("zip");
@@ -86,7 +80,6 @@ export function BooksBarcodeTool() {
     setLimitMessage(null);
     setExportStatus(null);
     setExportError(null);
-    setProcessed(0);
     setPhase(value.trim() ? "ready" : "empty");
   }
 
@@ -103,8 +96,8 @@ export function BooksBarcodeTool() {
     }
   }
 
-  async function generate(): Promise<void> {
-    if (phase === "working" || exporting) return;
+  function generate(): void {
+    if (exporting) return;
     if (!rows.length) {
       setError("Add at least one ISBN value, or press Try a sample, before generating.");
       setPhase("error");
@@ -123,15 +116,12 @@ export function BooksBarcodeTool() {
     setError(null);
     setExportStatus(null);
     setExportError(null);
-    setProcessed(0);
-    setPhase("working");
+    // The whole batch is checked in one synchronous pass behind a single
+    // state update: no per-row timers, no progress loop, nothing that keeps
+    // the main thread busy after the click.
     try {
-      for (let index = 0; index < rows.length; index += 1) {
-        await sleep(TICK_MS);
-        setProcessed(index + 1);
-      }
       countBatch();
-      setPhase("preview");
+      setPhase("success");
     } catch {
       setError("The batch stopped before it finished. Your rows are still here: press generate again to retry from the start.");
       setPhase("error");
@@ -167,8 +157,7 @@ export function BooksBarcodeTool() {
     updateSource("");
   }
 
-  const progress = rows.length ? Math.round((processed / rows.length) * 100) : 0;
-  const primaryLabel = phase === "working" ? `Checking ${processed} of ${rows.length} rows` : "Generate book barcodes";
+  const primaryLabel = "Generate book barcodes";
 
   return (
     <section id="isbn-tool" className="home-tool-shell" aria-label="Local ISBN barcode tool">
@@ -176,7 +165,7 @@ export function BooksBarcodeTool() {
         className="home-tool"
         data-capability="barcode.generate"
         data-operation="generate"
-        data-state={phase === "preview" && rows.length ? "success" : phase}
+        data-state={phase === "success" && rows.length ? "success" : phase}
         data-tool="books-isbn-workbench"
         data-testid="books-isbn-workbench"
         data-tool-output={rows.length ? summary : undefined}
@@ -227,21 +216,13 @@ export function BooksBarcodeTool() {
           className="generate-button"
           type="button"
           data-jtbd-action="barcode.generate"
-          aria-disabled={phase === "working" || exporting}
-          aria-busy={phase === "working"}
-          disabled={phase === "working" || exporting}
-          onClick={() => void generate()}
+          aria-disabled={exporting}
+          aria-busy={exporting}
+          disabled={exporting}
+          onClick={generate}
         >
           {primaryLabel}
         </button>
-        {phase === "working" ? (
-          <div className="working-state">
-            <p>{`Checking row ${Math.min(processed + 1, rows.length)} of ${rows.length}`}</p>
-            <div className="progress-track" role="progressbar" aria-label="Batch progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
-              <span style={{ width: `${progress}%` }} />
-            </div>
-          </div>
-        ) : null}
         {error ? (
           <p className="tool-error" role="alert">
             {error}
@@ -256,7 +237,7 @@ export function BooksBarcodeTool() {
             </a>
           </div>
         ) : null}
-        {phase === "preview" || (phase === "error" && validRows.length) ? (
+        {phase === "success" || (phase === "error" && validRows.length) ? (
           <div
             className="batch-result"
             data-state={validRows.length ? "success" : "error"}
